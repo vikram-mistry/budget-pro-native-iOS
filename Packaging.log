@@ -1,0 +1,225 @@
+2026-02-20 07:22:46 +0000 [MT] Initial pipeline context: <IDEDistributionProcessingPipelineContext: 0x8205b2400; archive(resolved)="<IDEArchive: 0x81e1235d0>", distributionTask(resolved)="2", distributionDestination(resolved)="1", distributionMethod(resolved)="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team(resolved)="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	Chain (14, self inclusive):
+	<IDEDistributionProcessingPipelineContext: 0x8205b2400; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionProcessingPipelineContext: 0x8205b2700; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f2580; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f1680; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f1400; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f1180; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f0f00; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f0c80; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f0a00; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="<IDEProvisioningBasicTeam: 0x81e344060; teamID='MKUA99NR75', teamName='Vikram Mistry'>">
+	<IDEDistributionContext: 0x8204f0780; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="(null)">
+	<IDEDistributionContext: 0x8204f0500; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="(null)">
+	<IDEDistributionContext: 0x8204f0280; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="(null)">
+	<IDEDistributionContext: 0x8204f0000; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="<IDEDistributionMethodDevelopmentSigned: 0x81e2b01a0>", team="(null)">
+	<IDEDistributionContext: 0x102c8a6f0; archive = "<IDEArchive: 0x81e1235d0>", distributionMethod="(null)", team="(null)">
+</IDEDistributionProcessingPipelineContext: 0x8205b2400>
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionCreateDestRootStep
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionCopyItemStep
+2026-02-20 07:22:46 +0000 [MT] Running /usr/bin/ditto '-V' '/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app' '/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app'
+2026-02-20 07:22:46 +0000  >>> Copying /Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app 
+2026-02-20 07:22:46 +0000  copying file ./_CodeSignature/CodeResources ... 
+2026-02-20 07:22:46 +0000  3883 bytes for ./_CodeSignature/CodeResources
+2026-02-20 07:22:46 +0000  copying file ./BudgetPro ... 
+2026-02-20 07:22:46 +0000  1265840 bytes for ./BudgetPro
+2026-02-20 07:22:46 +0000  copying file ./PlugIns/BudgetWidget.appex/_CodeSignature/CodeResources ... 
+2026-02-20 07:22:46 +0000  2040 bytes for ./PlugIns/BudgetWidget.appex/_CodeSignature/CodeResources
+2026-02-20 07:22:46 +0000  copying file ./PlugIns/BudgetWidget.appex/embedded.mobileprovision ... 
+2026-02-20 07:22:46 +0000  16567 bytes for ./PlugIns/BudgetWidget.appex/embedded.mobileprovision
+2026-02-20 07:22:46 +0000  copying file ./PlugIns/BudgetWidget.appex/Info.plist ... 
+2026-02-20 07:22:46 +0000  870 bytes for ./PlugIns/BudgetWidget.appex/Info.plist
+2026-02-20 07:22:46 +0000  copying file ./PlugIns/BudgetWidget.appex/BudgetWidget ... 
+2026-02-20 07:22:46 +0000  151344 bytes for ./PlugIns/BudgetWidget.appex/BudgetWidget
+2026-02-20 07:22:46 +0000  copying file ./AppIcon60x60@2x.png ... 
+2026-02-20 07:22:46 +0000  46325 bytes for ./AppIcon60x60@2x.png
+2026-02-20 07:22:46 +0000  copying file ./Assets.car ... 
+2026-02-20 07:22:46 +0000  13774120 bytes for ./Assets.car
+2026-02-20 07:22:46 +0000  copying file ./AppIcon76x76@2x~ipad.png ... 
+2026-02-20 07:22:46 +0000  72308 bytes for ./AppIcon76x76@2x~ipad.png
+2026-02-20 07:22:46 +0000  copying file ./embedded.mobileprovision ... 
+2026-02-20 07:22:46 +0000  16518 bytes for ./embedded.mobileprovision
+2026-02-20 07:22:46 +0000  copying file ./Info.plist ... 
+2026-02-20 07:22:46 +0000  1417 bytes for ./Info.plist
+2026-02-20 07:22:46 +0000  copying file ./PkgInfo ... 
+2026-02-20 07:22:46 +0000  8 bytes for ./PkgInfo
+2026-02-20 07:22:46 +0000 [MT] /usr/bin/ditto exited with 0
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionEmbedProfileStep
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionInfoPlistStep
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionInfoPlistStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionInfoPlistStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionAppThinningPlistStep
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionAppThinningPlistStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionSymbolsStep
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionSymbolsStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionAppThinningStep
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionAppThinningStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionArchThinningStep
+2026-02-20 07:22:46 +0000 [MT] Archs to thin for item /Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex are []
+2026-02-20 07:22:46 +0000 [MT] Archs to thin for item /Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app are []
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionODRStep
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionStripXattrsStep
+2026-02-20 07:22:46 +0000 [MT] Skipping stripping extended attributes because the codesign step will strip them.
+2026-02-20 07:22:46 +0000 [MT] Skipping stripping extended attributes because the codesign step will strip them.
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionCodesignStep
+2026-02-20 07:22:46 +0000 [MT] Entitlements for <IDEDistributionItem: 0x81e1ed920; bundleID='com.budgetpro.app.widget', path='<DVTFilePath:0x81e2498f0:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex'>', codeSigningInfo='<_DVTCodeSigningInformation_Path: 0x81e1ed8c0; isSigned='1', isAdHocSigned='0', signingCertificate='<DVTSigningCertificate: 0x820417840; name='Apple Development: mistryvikram7@gmail.com (P9Y2YFCTDU)', hash='267B1F235799D08492E6A2F70738025B31D7CBF3', serialNumber='960B66396B134FED14D9AD1A8268155', certificateKinds='(
+    "1.2.840.113635.100.6.1.12",
+    "1.2.840.113635.100.6.1.2"
+), issueDate='2026-01-15 18:44:58 +0000''>', entitlements='{
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app.widget";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}', teamID='MKUA99NR75', identifier='com.budgetpro.app.widget', executablePath='<DVTFilePath:0x81e1ed140:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex/BudgetWidget'>', hardenedRuntime='0'>'>: {
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app.widget";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}
+2026-02-20 07:22:46 +0000 [MT] Associated App Clip Identifiers Filter: Skipping because "com.apple.developer.associated-appclip-app-identifiers" is not present
+2026-02-20 07:22:46 +0000 [MT] Entitlements for <IDEDistributionItem: 0x81e1ed920; bundleID='com.budgetpro.app.widget', path='<DVTFilePath:0x81e2498f0:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex'>', codeSigningInfo='<_DVTCodeSigningInformation_Path: 0x81e1ed8c0; isSigned='1', isAdHocSigned='0', signingCertificate='<DVTSigningCertificate: 0x820416e80; name='Apple Development: mistryvikram7@gmail.com (P9Y2YFCTDU)', hash='267B1F235799D08492E6A2F70738025B31D7CBF3', serialNumber='960B66396B134FED14D9AD1A8268155', certificateKinds='(
+    "1.2.840.113635.100.6.1.12",
+    "1.2.840.113635.100.6.1.2"
+), issueDate='2026-01-15 18:44:58 +0000''>', entitlements='{
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app.widget";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}', teamID='MKUA99NR75', identifier='com.budgetpro.app.widget', executablePath='<DVTFilePath:0x81e1ed140:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex/BudgetWidget'>', hardenedRuntime='0'>'> are: {
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app.widget";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}
+2026-02-20 07:22:46 +0000 [MT] Writing entitlements for <IDEDistributionItem: 0x81e1ed920; bundleID='com.budgetpro.app.widget', path='<DVTFilePath:0x81e2498f0:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex'>', codeSigningInfo='<_DVTCodeSigningInformation_Path: 0x81e1ed8c0; isSigned='1', isAdHocSigned='0', signingCertificate='<DVTSigningCertificate: 0x820416e80; name='Apple Development: mistryvikram7@gmail.com (P9Y2YFCTDU)', hash='267B1F235799D08492E6A2F70738025B31D7CBF3', serialNumber='960B66396B134FED14D9AD1A8268155', certificateKinds='(
+    "1.2.840.113635.100.6.1.12",
+    "1.2.840.113635.100.6.1.2"
+), issueDate='2026-01-15 18:44:58 +0000''>', entitlements='{
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app.widget";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}', teamID='MKUA99NR75', identifier='com.budgetpro.app.widget', executablePath='<DVTFilePath:0x81e1ed140:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/PlugIns/BudgetWidget.appex/BudgetWidget'>', hardenedRuntime='0'>'> to: /var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/entitlements~~~MiKpBp
+2026-02-20 07:22:46 +0000 [MT] invoking codesign: <NSConcreteTask: 0x8206ad270; launchPath='/usr/bin/codesign', arguments='(
+    "-f",
+    "-s",
+    267B1F235799D08492E6A2F70738025B31D7CBF3,
+    "--entitlements",
+    "/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/entitlements~~~MiKpBp",
+    "--preserve-metadata=identifier,flags,runtime,launch-constraints,library-constraints",
+    "--generate-entitlement-der",
+    "--strip-disallowed-xattrs",
+    "-vvv",
+    "/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app/PlugIns/BudgetWidget.appex"
+)'>
+2026-02-20 07:22:46 +0000 [MT] codesign output: /var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app/PlugIns/BudgetWidget.appex: replacing existing signature
+/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app/PlugIns/BudgetWidget.appex: signed bundle with Mach-O thin (arm64) [com.budgetpro.app.widget]
+2026-02-20 07:22:46 +0000 [MT] Entitlements for <IDEDistributionItem: 0x81e1ed980; bundleID='com.budgetpro.app', path='<DVTFilePath:0x81e173960:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app'>', codeSigningInfo='<_DVTCodeSigningInformation_Path: 0x81e1ed9e0; isSigned='1', isAdHocSigned='0', signingCertificate='<DVTSigningCertificate: 0x820417840; name='Apple Development: mistryvikram7@gmail.com (P9Y2YFCTDU)', hash='267B1F235799D08492E6A2F70738025B31D7CBF3', serialNumber='960B66396B134FED14D9AD1A8268155', certificateKinds='(
+    "1.2.840.113635.100.6.1.12",
+    "1.2.840.113635.100.6.1.2"
+), issueDate='2026-01-15 18:44:58 +0000''>', entitlements='{
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}', teamID='MKUA99NR75', identifier='com.budgetpro.app', executablePath='<DVTFilePath:0x81e1ecc60:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/BudgetPro'>', hardenedRuntime='0'>'>: {
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}
+2026-02-20 07:22:46 +0000 [MT] Associated App Clip Identifiers Filter: Skipping because "com.apple.developer.associated-appclip-app-identifiers" is not present
+2026-02-20 07:22:46 +0000 [MT] Entitlements for <IDEDistributionItem: 0x81e1ed980; bundleID='com.budgetpro.app', path='<DVTFilePath:0x81e173960:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app'>', codeSigningInfo='<_DVTCodeSigningInformation_Path: 0x81e1ed9e0; isSigned='1', isAdHocSigned='0', signingCertificate='<DVTSigningCertificate: 0x820416e80; name='Apple Development: mistryvikram7@gmail.com (P9Y2YFCTDU)', hash='267B1F235799D08492E6A2F70738025B31D7CBF3', serialNumber='960B66396B134FED14D9AD1A8268155', certificateKinds='(
+    "1.2.840.113635.100.6.1.12",
+    "1.2.840.113635.100.6.1.2"
+), issueDate='2026-01-15 18:44:58 +0000''>', entitlements='{
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}', teamID='MKUA99NR75', identifier='com.budgetpro.app', executablePath='<DVTFilePath:0x81e1ecc60:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/BudgetPro'>', hardenedRuntime='0'>'> are: {
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}
+2026-02-20 07:22:46 +0000 [MT] Writing entitlements for <IDEDistributionItem: 0x81e1ed980; bundleID='com.budgetpro.app', path='<DVTFilePath:0x81e173960:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app'>', codeSigningInfo='<_DVTCodeSigningInformation_Path: 0x81e1ed9e0; isSigned='1', isAdHocSigned='0', signingCertificate='<DVTSigningCertificate: 0x820416e80; name='Apple Development: mistryvikram7@gmail.com (P9Y2YFCTDU)', hash='267B1F235799D08492E6A2F70738025B31D7CBF3', serialNumber='960B66396B134FED14D9AD1A8268155', certificateKinds='(
+    "1.2.840.113635.100.6.1.12",
+    "1.2.840.113635.100.6.1.2"
+), issueDate='2026-01-15 18:44:58 +0000''>', entitlements='{
+    "application-identifier" = "MKUA99NR75.com.budgetpro.app";
+    "com.apple.developer.team-identifier" = MKUA99NR75;
+    "com.apple.security.application-groups" =     (
+        "group.com.budgetpro.data"
+    );
+    "get-task-allow" = 1;
+}', teamID='MKUA99NR75', identifier='com.budgetpro.app', executablePath='<DVTFilePath:0x81e1ecc60:'/Users/vikram/projects/Antigravity Projects/iOS apps/BudgetProiOS/BudgetProNativeiOS/BudgetPro.xcarchive/Products/Applications/BudgetPro.app/BudgetPro'>', hardenedRuntime='0'>'> to: /var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/entitlements~~~xIUvgq
+2026-02-20 07:22:46 +0000 [MT] invoking codesign: <NSConcreteTask: 0x8206ad3b0; launchPath='/usr/bin/codesign', arguments='(
+    "-f",
+    "-s",
+    267B1F235799D08492E6A2F70738025B31D7CBF3,
+    "--entitlements",
+    "/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/entitlements~~~xIUvgq",
+    "--preserve-metadata=identifier,flags,runtime,launch-constraints,library-constraints",
+    "--generate-entitlement-der",
+    "--strip-disallowed-xattrs",
+    "-vvv",
+    "/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app"
+)'>
+2026-02-20 07:22:46 +0000 [MT] codesign output: /var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app: replacing existing signature
+/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app: signed app bundle with Mach-O thin (arm64) [com.budgetpro.app]
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionZipODRItemStep
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionZipODRItemStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionZipODRItemStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionCreateIPAStep
+2026-02-20 07:22:46 +0000 [MT] Running /usr/bin/ditto '-V' '-c' '-k' '--norsrc' '/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root' '/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Packages/BudgetPro.ipa'
+2026-02-20 07:22:46 +0000  >>> Copying /var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root 
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/_CodeSignature/CodeResources ... 
+2026-02-20 07:22:46 +0000  3883 bytes for ./Payload/BudgetPro.app/_CodeSignature/CodeResources
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/BudgetPro ... 
+2026-02-20 07:22:46 +0000  1265840 bytes for ./Payload/BudgetPro.app/BudgetPro
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/_CodeSignature/CodeResources ... 
+2026-02-20 07:22:46 +0000  2040 bytes for ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/_CodeSignature/CodeResources
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/embedded.mobileprovision ... 
+2026-02-20 07:22:46 +0000  16567 bytes for ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/embedded.mobileprovision
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/Info.plist ... 
+2026-02-20 07:22:46 +0000  870 bytes for ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/Info.plist
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/BudgetWidget ... 
+2026-02-20 07:22:46 +0000  151344 bytes for ./Payload/BudgetPro.app/PlugIns/BudgetWidget.appex/BudgetWidget
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/AppIcon60x60@2x.png ... 
+2026-02-20 07:22:46 +0000  46325 bytes for ./Payload/BudgetPro.app/AppIcon60x60@2x.png
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/Assets.car ... 
+2026-02-20 07:22:46 +0000  13774120 bytes for ./Payload/BudgetPro.app/Assets.car
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/AppIcon76x76@2x~ipad.png ... 
+2026-02-20 07:22:46 +0000  72308 bytes for ./Payload/BudgetPro.app/AppIcon76x76@2x~ipad.png
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/embedded.mobileprovision ... 
+2026-02-20 07:22:46 +0000  16518 bytes for ./Payload/BudgetPro.app/embedded.mobileprovision
+2026-02-20 07:22:46 +0000  copying file ./Payload/BudgetPro.app/Info.plist ... 
+2026-02-20 07:22:46 +0000  1417 bytes for ./Payload/BudgetPro.app/Info.plist
+copying file ./Payload/BudgetPro.app/PkgInfo ... 
+2026-02-20 07:22:46 +0000  8 bytes for ./Payload/BudgetPro.app/PkgInfo
+2026-02-20 07:22:46 +0000 [MT] /usr/bin/ditto exited with 0
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionAppStoreInformationStep
+2026-02-20 07:22:46 +0000 [MT] Skipping step: IDEDistributionAppStoreInformationStep because it said so
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionGenerateProcessedDistributionItems
+2026-02-20 07:22:46 +0000 [MT] IDEDistributionItem init <DVTFilePath:0x81e3e03f0:'/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app/PlugIns/BudgetWidget.appex'>
+2026-02-20 07:22:46 +0000 [MT] IDEDistributionItem init <DVTFilePath:0x81dc04780:'/var/folders/61/znvf3prd01b2m3kgzb2zbpkm0000gn/T/XcodeDistPipeline.~~~JHHjIh/Root/Payload/BudgetPro.app'>
+2026-02-20 07:22:46 +0000 [MT] Processing step: IDEDistributionCreateManifestStep

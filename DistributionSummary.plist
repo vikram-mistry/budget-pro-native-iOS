@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BudgetPro.ipa</key>
+	<array>
+		<dict>
+			<key>architectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>buildNumber</key>
+			<string>1</string>
+			<key>certificate</key>
+			<dict>
+				<key>SHA1</key>
+				<string>267B1F235799D08492E6A2F70738025B31D7CBF3</string>
+				<key>dateExpires</key>
+				<string>16/01/27</string>
+				<key>type</key>
+				<string>Apple Development</string>
+			</dict>
+			<key>embeddedBinaries</key>
+			<array>
+				<dict>
+					<key>architectures</key>
+					<array>
+						<string>arm64</string>
+					</array>
+					<key>buildNumber</key>
+					<string>1</string>
+					<key>certificate</key>
+					<dict>
+						<key>SHA1</key>
+						<string>267B1F235799D08492E6A2F70738025B31D7CBF3</string>
+						<key>dateExpires</key>
+						<string>16/01/27</string>
+						<key>type</key>
+						<string>Apple Development</string>
+					</dict>
+					<key>entitlements</key>
+					<dict>
+						<key>application-identifier</key>
+						<string>MKUA99NR75.com.budgetpro.app.widget</string>
+						<key>com.apple.developer.team-identifier</key>
+						<string>MKUA99NR75</string>
+						<key>com.apple.security.application-groups</key>
+						<array>
+							<string>group.com.budgetpro.data</string>
+						</array>
+						<key>get-task-allow</key>
+						<true/>
+					</dict>
+					<key>name</key>
+					<string>BudgetWidget.appex</string>
+					<key>profile</key>
+					<dict>
+						<key>UUID</key>
+						<string>7800b6a6-e28e-4ff3-bb68-b30bb398161d</string>
+						<key>dateExpires</key>
+						<string>25/02/26</string>
+						<key>name</key>
+						<string>iOS Team Provisioning Profile: com.budgetpro.app.widget</string>
+					</dict>
+					<key>team</key>
+					<dict>
+						<key>id</key>
+						<string>MKUA99NR75</string>
+						<key>name</key>
+						<string>Vikram Mistry</string>
+					</dict>
+					<key>versionNumber</key>
+					<string>1.0</string>
+				</dict>
+			</array>
+			<key>entitlements</key>
+			<dict>
+				<key>application-identifier</key>
+				<string>MKUA99NR75.com.budgetpro.app</string>
+				<key>com.apple.developer.team-identifier</key>
+				<string>MKUA99NR75</string>
+				<key>com.apple.security.application-groups</key>
+				<array>
+					<string>group.com.budgetpro.data</string>
+				</array>
+				<key>get-task-allow</key>
+				<true/>
+			</dict>
+			<key>name</key>
+			<string>BudgetPro.app</string>
+			<key>profile</key>
+			<dict>
+				<key>UUID</key>
+				<string>4dadc4f1-6867-4826-b2ea-5c1da5ad8d2f</string>
+				<key>dateExpires</key>
+				<string>26/02/26</string>
+				<key>name</key>
+				<string>iOS Team Provisioning Profile: com.budgetpro.app</string>
+			</dict>
+			<key>team</key>
+			<dict>
+				<key>id</key>
+				<string>MKUA99NR75</string>
+				<key>name</key>
+				<string>Vikram Mistry</string>
+			</dict>
+			<key>versionNumber</key>
+			<string>1.0</string>
+		</dict>
+	</array>
+</dict>
+</plist>
