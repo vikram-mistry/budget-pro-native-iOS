@@ -8,28 +8,37 @@ final class FinancialEngine {
 
     /// Get the start and end dates for the current billing cycle
     static func getMonthCycleDates(monthStartDate: Int) -> (start: Date, end: Date) {
-        let cal = Calendar.current
-        let now = Date()
-        let today = cal.component(.day, from: now)
+        return getCycleDates(for: Date(), monthStartDate: monthStartDate)
+    }
 
-        var startComponents = cal.dateComponents([.year, .month], from: now)
+    /// Get cycle dates for an arbitrary reference date
+    static func getCycleDates(for referenceDate: Date, monthStartDate: Int) -> (start: Date, end: Date) {
+        let cal = Calendar.current
+        let today = cal.component(.day, from: referenceDate)
+
+        var startComponents = cal.dateComponents([.year, .month], from: referenceDate)
         var endComponents = startComponents
 
         if today >= monthStartDate {
-            // Current month start to next month start-1
             startComponents.day = monthStartDate
             endComponents.month = (endComponents.month ?? 1) + 1
             endComponents.day = monthStartDate - 1
         } else {
-            // Previous month start to current month start-1
             startComponents.month = (startComponents.month ?? 1) - 1
             startComponents.day = monthStartDate
             endComponents.day = monthStartDate - 1
         }
 
-        let start = cal.date(from: startComponents) ?? now
-        let end = cal.date(from: endComponents) ?? now
+        let start = cal.date(from: startComponents) ?? referenceDate
+        let end = cal.date(from: endComponents) ?? referenceDate
         return (start, end)
+    }
+
+    /// Check if a date is within given cycle bounds
+    static func isInCycle(_ date: Date, cycleStart: Date, cycleEnd: Date) -> Bool {
+        let cal = Calendar.current
+        let dayStart = cal.startOfDay(for: date)
+        return dayStart >= cal.startOfDay(for: cycleStart) && dayStart <= cal.startOfDay(for: cycleEnd)
     }
 
     /// Check if a date is in the current billing cycle
@@ -113,12 +122,14 @@ final class FinancialEngine {
         }
     }
 
-    /// Net worth = sum of asset accounts - sum of credit card debt
+    /// Net worth = sum of asset accounts - sum of credit card debt - loan outstanding
     static func netWorth(accounts: [Account]) -> Double {
         var total = 0.0
         for account in accounts {
             if account.isCredit {
                 total -= account.balance // CC balance is debt
+            } else if account.type == .loan {
+                total -= account.outstandingBalance // Loan outstanding is liability
             } else {
                 total += account.balance
             }
@@ -131,20 +142,32 @@ final class FinancialEngine {
         accounts.filter { $0.isAsset }.reduce(0) { $0 + $1.balance }
     }
 
-    /// Total liabilities (CC outstanding)
+    /// Total liabilities (CC outstanding + loan outstanding)
     static func totalLiabilities(accounts: [Account]) -> Double {
-        accounts.filter { $0.isCredit }.reduce(0) { $0 + max(0, $1.balance) }
+        var total = 0.0
+        for account in accounts {
+            if account.isCredit {
+                total += max(0, account.balance)
+            } else if account.type == .loan {
+                total += account.outstandingBalance
+            }
+        }
+        return total
     }
 
     // MARK: - Spending Calculations
 
     /// Monthly expense in current cycle — accrual basis (includes all expenses, ignores transfers)
     static func monthlyExpense(transactions: [Transaction], accounts: [Account], monthStartDate: Int) -> Double {
+        let (start, end) = getMonthCycleDates(monthStartDate: monthStartDate)
+        return monthlyExpense(transactions: transactions, accounts: accounts, cycleStart: start, cycleEnd: end)
+    }
+
+    /// Monthly expense for given cycle
+    static func monthlyExpense(transactions: [Transaction], accounts: [Account], cycleStart: Date, cycleEnd: Date) -> Double {
         var total = 0.0
-
         for tx in transactions {
-            guard isInCurrentCycle(tx.date, monthStartDate: monthStartDate) else { continue }
-
+            guard isInCycle(tx.date, cycleStart: cycleStart, cycleEnd: cycleEnd) else { continue }
             if tx.type == .expense {
                 total += tx.amount
             }
@@ -154,17 +177,27 @@ final class FinancialEngine {
 
     /// Monthly income in current cycle
     static func monthlyIncome(transactions: [Transaction], monthStartDate: Int) -> Double {
-        transactions.filter { isInCurrentCycle($0.date, monthStartDate: monthStartDate) && $0.type == .income }
+        let (start, end) = getMonthCycleDates(monthStartDate: monthStartDate)
+        return monthlyIncome(transactions: transactions, cycleStart: start, cycleEnd: end)
+    }
+
+    /// Monthly income for given cycle
+    static func monthlyIncome(transactions: [Transaction], cycleStart: Date, cycleEnd: Date) -> Double {
+        transactions.filter { isInCycle($0.date, cycleStart: cycleStart, cycleEnd: cycleEnd) && $0.type == .income }
             .reduce(0) { $0 + $1.amount }
     }
 
     /// Category spending breakdown for current cycle
     static func categorySpending(transactions: [Transaction], accounts: [Account], monthStartDate: Int) -> [String: Double] {
+        let (start, end) = getMonthCycleDates(monthStartDate: monthStartDate)
+        return categorySpending(transactions: transactions, accounts: accounts, cycleStart: start, cycleEnd: end)
+    }
+
+    /// Category spending breakdown for given cycle
+    static func categorySpending(transactions: [Transaction], accounts: [Account], cycleStart: Date, cycleEnd: Date) -> [String: Double] {
         var spending: [String: Double] = [:]
-
         for tx in transactions {
-            guard isInCurrentCycle(tx.date, monthStartDate: monthStartDate) else { continue }
-
+            guard isInCycle(tx.date, cycleStart: cycleStart, cycleEnd: cycleEnd) else { continue }
             if tx.type == .expense {
                 spending[tx.category, default: 0] += tx.amount
             }
@@ -205,16 +238,21 @@ final class FinancialEngine {
 
     // MARK: - Spending Graph Data
 
-    /// Daily spending totals for cumulative chart
+    /// Daily spending totals for cumulative chart (current cycle)
     static func dailySpendingData(transactions: [Transaction], accounts: [Account], monthStartDate: Int) -> [Double] {
         let (start, end) = getMonthCycleDates(monthStartDate: monthStartDate)
+        return dailySpendingData(transactions: transactions, accounts: accounts, cycleStart: start, cycleEnd: end)
+    }
+
+    /// Daily spending totals for cumulative chart (given cycle)
+    static func dailySpendingData(transactions: [Transaction], accounts: [Account], cycleStart: Date, cycleEnd: Date) -> [Double] {
         let cal = Calendar.current
-        let daysInCycle = cal.dateComponents([.day], from: start, to: end).day! + 1
+        let daysInCycle = cal.dateComponents([.day], from: cycleStart, to: cycleEnd).day! + 1
         var dailyTotals = Array(repeating: 0.0, count: max(daysInCycle, 1))
         let accountMap = Dictionary(uniqueKeysWithValues: accounts.map { ($0.name, $0) })
 
         for tx in transactions {
-            guard isInCurrentCycle(tx.date, monthStartDate: monthStartDate) else { continue }
+            guard isInCycle(tx.date, cycleStart: cycleStart, cycleEnd: cycleEnd) else { continue }
             let isCC = tx.account.flatMap { accountMap[$0]?.isCredit } ?? false
 
             var shouldCount = false
@@ -226,7 +264,7 @@ final class FinancialEngine {
             }
 
             if shouldCount {
-                let dayIndex = cal.dateComponents([.day], from: start, to: tx.date).day ?? 0
+                let dayIndex = cal.dateComponents([.day], from: cycleStart, to: tx.date).day ?? 0
                 if dayIndex >= 0 && dayIndex < daysInCycle {
                     dailyTotals[dayIndex] += tx.amount
                 }

@@ -7,11 +7,7 @@ struct SpendingLineChart: View {
     @State private var animateProgress: CGFloat = 0.0
 
     private var dailyData: [Double] {
-        FinancialEngine.dailySpendingData(
-            transactions: vm.transactions,
-            accounts: vm.accounts,
-            monthStartDate: vm.settings.monthStartDate
-        )
+        vm.selectedDailySpendingData
     }
 
     private var cumulativeData: [(day: Int, total: Double)] {
@@ -25,9 +21,17 @@ struct SpendingLineChart: View {
     var body: some View {
         GlassCard(cornerRadius: 20, padding: 16) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Expense vs Budget")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.primary)
+                HStack {
+                    Text("Expense vs Budget")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.primary)
+                    if vm.selectedMonth != nil {
+                        Text(vm.selectedMonthLabel)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.cyan.opacity(0.8))
+                    }
+                    Spacer()
+                }
 
                 if cumulativeData.isEmpty || cumulativeData.last?.total == 0 {
                     Text("No spending data yet")

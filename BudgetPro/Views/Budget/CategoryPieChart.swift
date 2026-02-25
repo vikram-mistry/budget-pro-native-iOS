@@ -7,7 +7,7 @@ struct CategoryPieChart: View {
 
     private var chartData: [(name: String, amount: Double, color: Color)] {
         let colors: [Color] = [.cyan, .pink, .orange, .purple, .mint, .yellow, .teal, .indigo]
-        return vm.categorySpending
+        return vm.selectedCategorySpending
             .sorted { $0.value > $1.value }
             .prefix(8)
             .enumerated()
@@ -15,9 +15,7 @@ struct CategoryPieChart: View {
     }
 
     private var monthLabel: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM''yy"
-        return formatter.string(from: Date())
+        vm.selectedMonthLabel
     }
 
     var body: some View {

@@ -6,11 +6,7 @@ struct MiniTrendWidget: View {
     @State private var animateProgress: CGFloat = 0.0
 
     private var dailyData: [Double] {
-        FinancialEngine.dailySpendingData(
-            transactions: vm.transactions,
-            accounts: vm.accounts,
-            monthStartDate: vm.settings.monthStartDate
-        )
+        vm.selectedDailySpendingData
     }
 
     private var cumulativeData: [(day: Int, total: Double)] {
@@ -24,9 +20,16 @@ struct MiniTrendWidget: View {
     var body: some View {
         GlassCard(cornerRadius: 20, padding: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Spending Trend")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(.secondary)
+                HStack(spacing: 4) {
+                    Text("Spending Trend")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(.secondary)
+                    if vm.selectedMonth != nil {
+                        Text(vm.selectedMonthLabel)
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundColor(.cyan.opacity(0.8))
+                    }
+                }
 
                 if cumulativeData.isEmpty || cumulativeData.last?.total == 0 {
                     Text("No data yet")

@@ -7,9 +7,10 @@ struct CategoryDetailsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private var transactions: [Transaction] {
-        vm.transactions.filter {
+        let (start, end) = vm.selectedCycleDates
+        return vm.transactions.filter {
             $0.category == categoryName &&
-            FinancialEngine.isInCurrentCycle($0.date, monthStartDate: vm.settings.monthStartDate)
+            FinancialEngine.isInCycle($0.date, cycleStart: start, cycleEnd: end)
         }
         .sorted { $0.date > $1.date }
     }

@@ -7,6 +7,7 @@ struct AccountsView: View {
     @State private var adjustingAccount: Account? = nil
     @State private var accountToDelete: Account? = nil
     @State private var showingDeleteAlert = false
+    @State private var loanInfoAccount: Account? = nil
     @State private var scrollOffset: CGFloat = 0
 
     var body: some View {
@@ -97,6 +98,12 @@ struct AccountsView: View {
                 .presentationDetents([.fraction(0.4)])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(item: $loanInfoAccount) { acc in
+            LoanInfoSheet(account: acc)
+                .environmentObject(vm)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+        }
         .alert("Delete Account?", isPresented: $showingDeleteAlert, presenting: accountToDelete) { acc in
             Button("Delete", role: .destructive) {
                 vm.deleteAccount(acc)
@@ -137,31 +144,56 @@ struct AccountsView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
-                    AmountText(
-                        amount: account.balance,
-                        isMasked: vm.isMasked,
-                        style: .body,
-                        weight: .bold,
-                        color: account.isCredit
-                            ? (account.balance > 0 ? .red : .mint)
-                            : (account.balance >= 0 ? .primary : .red)
-                    )
-                    if account.isCredit && account.balance > 0 {
-                        Text("Outstanding")
-                            .font(.system(size: 9))
-                            .foregroundColor(.red.opacity(0.7))
+                    if account.type == .loan {
+                        // Loan: Show outstanding balance
+                        AmountText(
+                            amount: account.outstandingBalance,
+                            isMasked: vm.isMasked,
+                            style: .body,
+                            weight: .bold,
+                            color: account.outstandingBalance > 0 ? .red : .mint
+                        )
+                        if account.outstandingBalance > 0 {
+                            Text("Outstanding")
+                                .font(.system(size: 9))
+                                .foregroundColor(.red.opacity(0.7))
+                        }
+                    } else {
+                        AmountText(
+                            amount: account.balance,
+                            isMasked: vm.isMasked,
+                            style: .body,
+                            weight: .bold,
+                            color: account.isCredit
+                                ? (account.balance > 0 ? .red : .mint)
+                                : (account.balance >= 0 ? .primary : .red)
+                        )
+                        if account.isCredit && account.balance > 0 {
+                            Text("Outstanding")
+                                .font(.system(size: 9))
+                                .foregroundColor(.red.opacity(0.7))
+                        }
                     }
-                    // Inline action buttons - horizontal below amount
+                    // Inline action buttons
                     HStack(spacing: 16) {
+                        if account.type == .loan {
+                            Button { loanInfoAccount = account } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.mint)
+                            }
+                        }
                         Button { editingAccount = account } label: {
                             Image(systemName: "pencil")
                                 .font(.system(size: 14))
                                 .foregroundColor(.cyan)
                         }
-                        Button { adjustingAccount = account } label: {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.system(size: 14))
-                                .foregroundColor(.orange)
+                        if account.type != .loan {
+                            Button { adjustingAccount = account } label: {
+                                Image(systemName: "slider.horizontal.3")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.orange)
+                            }
                         }
                         Button {
                             accountToDelete = account
@@ -179,6 +211,73 @@ struct AccountsView: View {
     }
 }
 
+// MARK: - Loan Info Sheet
+struct LoanInfoSheet: View {
+    @EnvironmentObject private var vm: AppViewModel
+    let account: Account
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                GradientBackground()
+                VStack(spacing: 16) {
+                    GlassCard(cornerRadius: 20, padding: 20) {
+                        VStack(spacing: 16) {
+                            HStack {
+                                Text(account.name)
+                                    .font(.system(size: 18, weight: .bold))
+                                Spacer()
+                                Text("Loan")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundColor(.secondary)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(.ultraThinMaterial, in: Capsule())
+                            }
+
+                            Divider().background(.white.opacity(0.1))
+
+                            infoRow(label: "Outstanding Balance", value: CurrencyFormatter.format(account.outstandingBalance, masked: vm.isMasked))
+                            infoRow(label: "Rate of Interest", value: "\(String(format: "%.2f", account.roi))%")
+                            infoRow(label: "Tenure Remaining", value: "\(account.tenureRemaining) months")
+                            if let emiDay = account.emiDueDate {
+                                infoRow(label: "EMI Due Date", value: "\(emiDay)\(FinancialEngine.ordinalSuffix(emiDay)) of month")
+                            }
+                            if !account.accountNumber.isEmpty {
+                                infoRow(label: "Account Number", value: account.accountNumber)
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+                    Spacer()
+                }
+                .padding(.top, 20)
+            }
+            .navigationTitle("Loan Details")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") { dismiss() }.foregroundColor(.cyan)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func infoRow(label: String, value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundColor(.secondary)
+            Spacer()
+            Text(value)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.primary)
+        }
+    }
+}
+
 // MARK: - Add Account Sheet
 struct AddAccountSheet: View {
     @EnvironmentObject private var vm: AppViewModel
@@ -188,11 +287,17 @@ struct AddAccountSheet: View {
     @State private var type: AccountType = .bank
     @State private var dueDay = ""
     @State private var initialBalance = ""
+    // Loan fields
+    @State private var roi = ""
+    @State private var outstandingBalance = ""
+    @State private var emiDueDate = ""
+    @State private var tenureRemaining = ""
 
     var body: some View {
         NavigationStack {
             ZStack {
                 GradientBackground()
+                ScrollView {
                 VStack(spacing: 16) {
                     GlassCard(cornerRadius: 20, padding: 16) {
                         VStack(spacing: 14) {
@@ -241,10 +346,40 @@ struct AddAccountSheet: View {
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
                             }
 
-                            TextField("Initial Balance", text: $initialBalance)
-                                .keyboardType(.decimalPad)
-                                .padding(10)
-                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            if type == .loan {
+                                Divider().background(.white.opacity(0.1))
+                                Text("LOAN DETAILS")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                TextField("Rate of Interest (%)", text: $roi)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                TextField("Outstanding Balance", text: $outstandingBalance)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                TextField("EMI Due Date (1-31)", text: $emiDueDate)
+                                    .keyboardType(.numberPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                TextField("Tenure Remaining (months)", text: $tenureRemaining)
+                                    .keyboardType(.numberPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            }
+
+                            if type != .loan {
+                                TextField("Initial Balance", text: $initialBalance)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            }
                         }
                     }
                     .padding(.horizontal)
@@ -262,6 +397,7 @@ struct AddAccountSheet: View {
                     Spacer()
                 }
                 .padding(.top, 20)
+                }
             }
             .navigationTitle("Add Account")
             .navigationBarTitleDisplayMode(.inline)
@@ -279,8 +415,13 @@ struct AddAccountSheet: View {
         let account = Account(
             name: name, type: type,
             dueDay: type == .credit ? Int(dueDay) : nil,
-            balance: bal, initialBalance: bal,
-            accountNumber: accountNumber
+            balance: type == .loan ? 0 : bal,
+            initialBalance: type == .loan ? 0 : bal,
+            accountNumber: accountNumber,
+            roi: Double(roi) ?? 0,
+            outstandingBalance: Double(outstandingBalance) ?? 0,
+            emiDueDate: type == .loan ? Int(emiDueDate) : nil,
+            tenureRemaining: Int(tenureRemaining) ?? 0
         )
         vm.addAccount(account)
         dismiss()
@@ -296,6 +437,11 @@ struct EditAccountSheet: View {
     @State private var accountNumber: String
     @State private var type: AccountType
     @State private var dueDay: String
+    // Loan fields
+    @State private var roi: String
+    @State private var outstandingBalance: String
+    @State private var emiDueDate: String
+    @State private var tenureRemaining: String
 
     init(account: Account) {
         self.account = account
@@ -303,12 +449,17 @@ struct EditAccountSheet: View {
         _accountNumber = State(initialValue: account.accountNumber)
         _type = State(initialValue: account.type)
         _dueDay = State(initialValue: account.dueDay.map(String.init) ?? "")
+        _roi = State(initialValue: account.roi > 0 ? String(format: "%.2f", account.roi) : "")
+        _outstandingBalance = State(initialValue: account.outstandingBalance > 0 ? String(format: "%.0f", account.outstandingBalance) : "")
+        _emiDueDate = State(initialValue: account.emiDueDate.map(String.init) ?? "")
+        _tenureRemaining = State(initialValue: account.tenureRemaining > 0 ? String(account.tenureRemaining) : "")
     }
 
     var body: some View {
         NavigationStack {
             ZStack {
                 GradientBackground()
+                ScrollView {
                 VStack(spacing: 16) {
                     GlassCard(cornerRadius: 20, padding: 16) {
                         VStack(spacing: 14) {
@@ -356,17 +507,40 @@ struct EditAccountSheet: View {
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
                             }
+
+                            if type == .loan {
+                                Divider().background(.white.opacity(0.1))
+                                Text("LOAN DETAILS")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                TextField("Rate of Interest (%)", text: $roi)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                TextField("Outstanding Balance", text: $outstandingBalance)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                TextField("EMI Due Date (1-31)", text: $emiDueDate)
+                                    .keyboardType(.numberPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                TextField("Tenure Remaining (months)", text: $tenureRemaining)
+                                    .keyboardType(.numberPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            }
                         }
                     }
                     .padding(.horizontal)
 
                     Button {
-                        account.name = name
-                        account.accountNumber = accountNumber
-                        account.type = type
-                        account.dueDay = type == .credit ? Int(dueDay) : nil
-                        vm.updateAccount(account)
-                        dismiss()
+                        saveAccount()
                     } label: {
                         Text("Save")
                             .font(.system(size: 16, weight: .bold))
@@ -380,6 +554,7 @@ struct EditAccountSheet: View {
                     Spacer()
                 }
                 .padding(.top, 20)
+                }
             }
             .navigationTitle("Edit Account")
             .navigationBarTitleDisplayMode(.inline)
@@ -389,6 +564,22 @@ struct EditAccountSheet: View {
                 }
             }
         }
+    }
+
+    private func saveAccount() {
+        let oldName = account.name
+        account.name = name
+        account.accountNumber = accountNumber
+        account.type = type
+        account.dueDay = type == .credit ? Int(dueDay) : nil
+        // Loan fields
+        account.roi = Double(roi) ?? 0
+        account.outstandingBalance = Double(outstandingBalance) ?? 0
+        account.emiDueDate = type == .loan ? Int(emiDueDate) : nil
+        account.tenureRemaining = Int(tenureRemaining) ?? 0
+        // Propagate name change to transactions
+        vm.updateAccountName(oldName: oldName, newName: name)
+        dismiss()
     }
 }
 
@@ -471,3 +662,4 @@ struct AdjustBalanceSheet: View {
 extension Account: Identifiable {
     public var id: String { name }
 }
+

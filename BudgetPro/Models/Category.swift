@@ -8,14 +8,16 @@ enum CategoryType: String, Codable, CaseIterable {
 }
 
 @Model
-final class Category {
-    @Attribute(.unique) var name: String
+final class Category: Identifiable {
+    @Attribute(.unique) var id: UUID
+    var name: String
     var type: CategoryType
     var budget: Double
     var createdAt: Date
     var emoji: String?
 
-    init(name: String, type: CategoryType, budget: Double = 0, emoji: String? = nil, createdAt: Date = Date()) {
+    init(id: UUID = UUID(), name: String, type: CategoryType, budget: Double = 0, emoji: String? = nil, createdAt: Date = Date()) {
+        self.id = id
         self.name = name
         self.type = type
         self.budget = budget

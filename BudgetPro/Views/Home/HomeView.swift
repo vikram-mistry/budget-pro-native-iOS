@@ -8,6 +8,12 @@ struct HomeView: View {
     @State private var recentExpanded = false
     @State private var scrollOffset: CGFloat = 0
 
+    private let monthFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "MMM-yy"
+        return f
+    }()
+
     var body: some View {
         VStack(spacing: 0) {
             // Sticky Header
@@ -22,6 +28,43 @@ struct HomeView: View {
                 }
 
                 Spacer()
+
+                // Month Selector Dropdown
+                Menu {
+                    ForEach(vm.availableMonths, id: \.self) { month in
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                let cal = Calendar.current
+                                let now = Date()
+                                let nowComps = cal.dateComponents([.year, .month], from: now)
+                                let monthComps = cal.dateComponents([.year, .month], from: month)
+                                if nowComps.year == monthComps.year && nowComps.month == monthComps.month {
+                                    vm.selectedMonth = nil
+                                } else {
+                                    vm.selectedMonth = month
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                Text(monthFormatter.string(from: month))
+                                if isSelected(month) {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(vm.selectedMonthLabel)
+                            .font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(.ultraThinMaterial, in: Capsule())
+                }
 
                 Button { vm.toggleMasking() } label: {
                     Image(systemName: vm.isMasked ? "eye.slash.fill" : "eye.fill")
@@ -48,9 +91,9 @@ struct HomeView: View {
                 // Overview Cards
                 GlassCard(cornerRadius: 20, padding: 14) {
                     HStack(spacing: 12) {
-                        overviewCard(title: "Spent", value: vm.monthlyExpense, color: .red)
+                        overviewCard(title: "Spent", value: vm.selectedMonthExpense, color: .red)
                         Spacer()
-                        overviewCard(title: "Income", value: vm.monthlyIncome, color: .green)
+                        overviewCard(title: "Income", value: vm.selectedMonthIncome, color: .green)
                     }
                 }
                 .padding(.horizontal)
@@ -70,7 +113,7 @@ struct HomeView: View {
                 // 6-Month Analytics
                 MonthlyAnalyticsChart()
 
-                // Recent Transactions
+                // Recent Transactions (always current month)
                 RecentTransactionsCard(expanded: $recentExpanded)
             }
             .padding(.top, 8)
@@ -80,6 +123,18 @@ struct HomeView: View {
         .onPreferenceChange(ScrollOffsetPreferenceKey.self) { scrollOffset = $0 }
     }
 }
+
+    private func isSelected(_ month: Date) -> Bool {
+        let cal = Calendar.current
+        let monthComps = cal.dateComponents([.year, .month], from: month)
+        if let selected = vm.selectedMonth {
+            let selectedComps = cal.dateComponents([.year, .month], from: selected)
+            return monthComps.year == selectedComps.year && monthComps.month == selectedComps.month
+        }
+        // nil means current month
+        let nowComps = cal.dateComponents([.year, .month], from: Date())
+        return monthComps.year == nowComps.year && monthComps.month == nowComps.month
+    }
 
     @ViewBuilder
     private func overviewCard(title: String, value: Double, color: Color) -> some View {
@@ -96,3 +151,4 @@ struct HomeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 }
+

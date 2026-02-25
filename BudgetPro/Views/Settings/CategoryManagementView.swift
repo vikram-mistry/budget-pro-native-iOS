@@ -285,11 +285,12 @@ struct CategorySheet: View {
         let budgetVal = Double(budget) ?? 0
 
         if let existing = category {
+            let oldName = existing.name
             existing.name = name
             existing.type = type
             existing.budget = budgetVal
             existing.emoji = selectedEmoji
-            vm.save()
+            vm.updateCategory(oldName: oldName, category: existing)
         } else {
             let newCat = Category(name: name, type: type, budget: budgetVal, emoji: selectedEmoji)
             vm.addCategory(newCat)

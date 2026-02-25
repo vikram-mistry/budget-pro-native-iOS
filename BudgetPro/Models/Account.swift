@@ -7,11 +7,13 @@ enum AccountType: String, Codable, CaseIterable {
     case wallet
     case investment
     case insurance
+    case loan
     
     var displayName: String {
         switch self {
         case .bank: return "Savings"
         case .insurance: return "Mutual Fund"
+        case .loan: return "Loan"
         default: return self.rawValue.capitalized
         }
     }
@@ -26,6 +28,11 @@ final class Account {
     var initialBalance: Double
     var accountNumber: String = ""
     var createdAt: Date
+    // Loan-specific fields
+    var roi: Double = 0
+    var outstandingBalance: Double = 0
+    var emiDueDate: Int? = nil
+    var tenureRemaining: Int = 0
 
     init(
         name: String,
@@ -34,6 +41,10 @@ final class Account {
         balance: Double = 0,
         initialBalance: Double = 0,
         accountNumber: String = "",
+        roi: Double = 0,
+        outstandingBalance: Double = 0,
+        emiDueDate: Int? = nil,
+        tenureRemaining: Int = 0,
         createdAt: Date = Date()
     ) {
         self.name = name
@@ -42,9 +53,14 @@ final class Account {
         self.balance = balance
         self.initialBalance = initialBalance
         self.accountNumber = accountNumber
+        self.roi = roi
+        self.outstandingBalance = outstandingBalance
+        self.emiDueDate = emiDueDate
+        self.tenureRemaining = tenureRemaining
         self.createdAt = createdAt
     }
 
     var isCredit: Bool { type == .credit }
+    var isLiability: Bool { type == .credit || type == .loan }
     var isAsset: Bool { type == .bank || type == .wallet || type == .investment || type == .insurance }
 }

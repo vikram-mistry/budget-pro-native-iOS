@@ -6,6 +6,7 @@ struct LogsView: View {
     @State private var filterType: String = "all"
     @State private var filterRange: String = "cycle"
     @State private var editingTransaction: Transaction? = nil
+    @State private var viewingTransaction: Transaction? = nil
     @State private var transactionToDelete: Transaction? = nil
     @State private var showingDeleteAlert = false
     @State private var scrollOffset: CGFloat = 0
@@ -124,61 +125,13 @@ struct LogsView: View {
             .padding(.top, 8)
 
             // List
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 6) {
-                        ScrollOffsetDetector()
-                        if filteredTransactions.isEmpty {
-                            Text("No transactions found")
-                                .font(.system(size: 13))
-                                .foregroundColor(.secondary)
-                                .padding(.top, 40)
-                        } else {
-                            ForEach(filteredTransactions, id: \.id) { tx in
-                                TransactionRow(
-                                    transaction: tx,
-                                    isMasked: vm.isMasked,
-                                    onEdit: { editingTransaction = tx },
-                                    onDelete: {
-                                        transactionToDelete = tx
-                                        showingDeleteAlert = true
-                                    }
-                                )
-                                    .id(tx.id)
-                                    .background(
-                                        vm.highlightedTransactionId == tx.id
-                                        ? Color.cyan.opacity(0.3).cornerRadius(16)
-                                        : Color.clear.cornerRadius(16)
-                                    )
-                            }
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 8)
-                    .padding(.bottom, 100)
-                    .onChange(of: vm.highlightedTransactionId) { id in
-                        if let id {
-                            withAnimation { proxy.scrollTo(id, anchor: .center) }
-                            // Clear highlight after delay?
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                                if vm.highlightedTransactionId == id {
-                                    withAnimation { vm.highlightedTransactionId = nil }
-                                }
-                            }
-                        }
-                    }
-                    .onAppear {
-                        if let id = vm.highlightedTransactionId {
-                             // Slight delay to allow list to render
-                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                 withAnimation { proxy.scrollTo(id, anchor: .center) }
-                             }
-                        }
-                    }
-                }
-                .coordinateSpace(name: "scroll")
-                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { scrollOffset = $0 }
-            }
+            transactionListView
+        }
+        .sheet(item: $viewingTransaction) { tx in
+            TransactionDetailSheet(transaction: tx)
+                .environmentObject(vm)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(item: $editingTransaction) { tx in
             EditTransactionSheet(transaction: tx)
@@ -194,6 +147,65 @@ struct LogsView: View {
             Button("Cancel", role: .cancel) { transactionToDelete = nil }
         } message: { tx in
             Text("Are you sure you want to delete this transaction (\(CurrencyFormatter.formatShort(tx.amount)))? This action cannot be undone.")
+        }
+    }
+
+    private var transactionListView: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 6) {
+                    ScrollOffsetDetector()
+                    if filteredTransactions.isEmpty {
+                        Text("No transactions found")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .padding(.top, 40)
+                    } else {
+                        ForEach(filteredTransactions, id: \.id) { tx in
+                            TransactionRow(
+                                transaction: tx,
+                                isMasked: vm.isMasked,
+                                onEdit: { editingTransaction = tx },
+                                onDelete: {
+                                    transactionToDelete = tx
+                                    showingDeleteAlert = true
+                                }
+                            )
+                                .id(tx.id)
+                                .background(
+                                    vm.highlightedTransactionId == tx.id
+                                    ? Color.cyan.opacity(0.3).cornerRadius(16)
+                                    : Color.clear.cornerRadius(16)
+                                )
+                                .onTapGesture {
+                                    viewingTransaction = tx
+                                }
+                        }
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .padding(.bottom, 100)
+                .onChange(of: vm.highlightedTransactionId) { id in
+                    if let id {
+                        withAnimation { proxy.scrollTo(id, anchor: .center) }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            if vm.highlightedTransactionId == id {
+                                withAnimation { vm.highlightedTransactionId = nil }
+                            }
+                        }
+                    }
+                }
+                .onAppear {
+                    if let id = vm.highlightedTransactionId {
+                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                             withAnimation { proxy.scrollTo(id, anchor: .center) }
+                         }
+                    }
+                }
+            }
+            .coordinateSpace(name: "scroll")
+            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { scrollOffset = $0 }
         }
     }
 

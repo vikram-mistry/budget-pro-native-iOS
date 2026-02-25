@@ -77,7 +77,7 @@ struct NetWorthCard: View {
                         .font(.system(size: 32, weight: .black, design: .rounded))
                         .foregroundStyle(
                             vm.netWorth >= 0
-                            ? LinearGradient(colors: [.cyan, .mint], startPoint: .leading, endPoint: .trailing)
+                            ? LinearGradient(colors: [.white, .white], startPoint: .leading, endPoint: .trailing)
                             : LinearGradient(colors: [.red, .pink], startPoint: .leading, endPoint: .trailing)
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)

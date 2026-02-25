@@ -20,6 +20,7 @@
 		4E90C8425F9D07ACDAA4C7CA /* LockScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1CE8B705E1B7E9212EAAEA /* LockScreenView.swift */; };
 		53D29E1BC624323FB6D5E789 /* MiniTrendWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50433AD1AD9A5FDBF97EBB70 /* MiniTrendWidget.swift */; };
 		570D9569405B0A41252D32E6 /* LogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FC6B0615570AA212EFB5A2 /* LogsView.swift */; };
+		2CDEBE6BFE5F3908FD2EB75D /* TransactionDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74F838FF5078850A2916EF6 /* TransactionDetailSheet.swift */; };
 		670EAF6D7D5F3C2803160F48 /* BudgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2982EC7A0AA87EA1EBD05DBD /* BudgetView.swift */; };
 		6A731341FCE2BD15E7A0D18B /* FinancialEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C617598C9F3BDC5C6E2B02 /* FinancialEngine.swift */; };
 		6D7B6480544FC1E57545ACBB /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD73C54A8EE15B6FE9C295A /* BiometricService.swift */; };
@@ -86,6 +87,7 @@
 		2FD73C54A8EE15B6FE9C295A /* BiometricService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricService.swift; sourceTree = "<group>"; };
 		319D9ADFA6CDA93A4291B6A2 /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
 		34FC6B0615570AA212EFB5A2 /* LogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsView.swift; sourceTree = "<group>"; };
+		F74F838FF5078850A2916EF6 /* TransactionDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailSheet.swift; sourceTree = "<group>"; };
 		40C617598C9F3BDC5C6E2B02 /* FinancialEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialEngine.swift; sourceTree = "<group>"; };
 		4F3D86EBAA7A559F4D120502 /* MiniPieWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPieWidget.swift; sourceTree = "<group>"; };
 		50433AD1AD9A5FDBF97EBB70 /* MiniTrendWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniTrendWidget.swift; sourceTree = "<group>"; };
@@ -231,6 +233,7 @@
 			isa = PBXGroup;
 			children = (
 				34FC6B0615570AA212EFB5A2 /* LogsView.swift */,
+				F74F838FF5078850A2916EF6 /* TransactionDetailSheet.swift */,
 			);
 			path = Logs;
 			sourceTree = "<group>";
@@ -428,6 +431,7 @@
 				8C367EB152914C740B54952E /* HomeView.swift in Sources */,
 				4E90C8425F9D07ACDAA4C7CA /* LockScreenView.swift in Sources */,
 				570D9569405B0A41252D32E6 /* LogsView.swift in Sources */,
+				2CDEBE6BFE5F3908FD2EB75D /* TransactionDetailSheet.swift in Sources */,
 				F1A54E21BB7AB56128A78959 /* MiniPieWidget.swift in Sources */,
 				53D29E1BC624323FB6D5E789 /* MiniTrendWidget.swift in Sources */,
 				EADBD7885DA45BC8B5D495CF /* MonthlyAnalyticsChart.swift in Sources */,

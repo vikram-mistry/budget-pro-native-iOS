@@ -6,7 +6,7 @@ struct MiniPieWidget: View {
     @State private var animateChart = false
 
     private var topCategories: [(name: String, amount: Double, color: Color)] {
-        let spending = vm.categorySpending
+        let spending = vm.selectedCategorySpending
             .sorted { $0.value > $1.value }
             .prefix(5)
 
@@ -17,9 +17,7 @@ struct MiniPieWidget: View {
     }
 
     private var monthLabel: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM''yy"
-        return formatter.string(from: Date())
+        vm.selectedMonthLabel
     }
 
     var body: some View {

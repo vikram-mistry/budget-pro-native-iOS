@@ -9,7 +9,7 @@ struct BudgetView: View {
     @State private var showBudgetInfo = false
 
     private var spending: [(name: String, amount: Double, budget: Double)] {
-        let categorySpending = vm.categorySpending
+        let categorySpending = vm.selectedCategorySpending
         let expenseCategories = vm.categories.filter { $0.type == .expense }
         return expenseCategories.compactMap { cat in
             let spent = categorySpending[cat.name] ?? 0
@@ -67,7 +67,7 @@ struct BudgetView: View {
                                 Text("Spent")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(.secondary)
-                                Text(CurrencyFormatter.format(vm.monthlyExpense, masked: vm.isMasked))
+                                Text(CurrencyFormatter.format(vm.selectedMonthExpense, masked: vm.isMasked))
                                     .font(.system(size: 24, weight: .bold, design: .rounded))
                                     .foregroundColor(.red)
                             }
@@ -80,22 +80,22 @@ struct BudgetView: View {
                                         .font(.system(size: 13, weight: .semibold))
                                         .foregroundColor(.secondary)
                                     Spacer()
-                                    Text("\(Int(vm.budgetUsedPercent))% used")
+                                    Text("\(Int(vm.selectedBudgetUsedPercent))% used")
                                         .font(.system(size: 11, weight: .medium))
-                                        .foregroundColor(vm.budgetUsedPercent > 100 ? .red : .secondary)
+                                        .foregroundColor(vm.selectedBudgetUsedPercent > 100 ? .red : .secondary)
                                 }
 
-                                ProgressView(value: min(vm.budgetUsedPercent / 100, 1.0))
+                                ProgressView(value: min(vm.selectedBudgetUsedPercent / 100, 1.0))
                                     .tint(
-                                        vm.budgetUsedPercent > 100
+                                        vm.selectedBudgetUsedPercent > 100
                                         ? LinearGradient(colors: [.red, .pink], startPoint: .leading, endPoint: .trailing)
                                         : LinearGradient(colors: [.cyan, .mint], startPoint: .leading, endPoint: .trailing)
                                     )
 
                                 HStack {
-                                    Text(CurrencyFormatter.format(vm.budgetRemaining, masked: vm.isMasked))
+                                    Text(CurrencyFormatter.format(vm.selectedBudgetRemaining, masked: vm.isMasked))
                                         .font(.system(size: 16, weight: .bold, design: .rounded))
-                                        .foregroundColor(vm.budgetUsedPercent > 100 ? .red : .mint)
+                                        .foregroundColor(vm.selectedBudgetUsedPercent > 100 ? .red : .mint)
                                     Text("remaining")
                                         .font(.system(size: 12))
                                         .foregroundColor(.secondary)
@@ -138,7 +138,7 @@ struct BudgetView: View {
                         }
                         .padding(.top, 12)
                     } label: {
-                        Text("Expense Info (Category-wise)")
+                        Text("Expense Info (Category-wise) – \(vm.selectedMonthLabel)")
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(.primary)
                     }

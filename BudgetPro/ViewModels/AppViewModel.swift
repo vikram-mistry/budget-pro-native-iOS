@@ -25,6 +25,9 @@ final class AppViewModel: ObservableObject {
     @Published var logFilterCategory: String? = nil
     @Published var highlightedTransactionId: UUID? = nil
 
+    // Month Selection
+    @Published var selectedMonth: Date? = nil
+
     func navigateToLogs(category: String? = nil, transactionId: UUID? = nil) {
         if let category { logFilterCategory = category }
         if let transactionId { highlightedTransactionId = transactionId }
@@ -228,6 +231,28 @@ final class AppViewModel: ObservableObject {
         save()
     }
 
+    /// Update category and propagate name/type changes to transactions
+    func updateCategory(oldName: String, category: Category) {
+        if oldName != category.name {
+            for tx in transactions where tx.category == oldName {
+                tx.category = category.name
+            }
+        }
+        save()
+    }
+
+    /// Update account name and propagate to transactions
+    func updateAccountName(oldName: String, newName: String) {
+        if oldName != newName {
+            for tx in transactions {
+                if tx.account == oldName { tx.account = newName }
+                if tx.fromAccount == oldName { tx.fromAccount = newName }
+                if tx.toAccount == oldName { tx.toAccount = newName }
+            }
+        }
+        save()
+    }
+
     // MARK: - Recurring Rules
 
     func addRule(_ rule: RecurringRule) {
@@ -313,6 +338,77 @@ final class AppViewModel: ObservableObject {
 
     var categorySpending: [String: Double] {
         FinancialEngine.categorySpending(transactions: transactions, accounts: accounts, monthStartDate: settings.monthStartDate)
+    }
+
+    // MARK: - Month Selection Computed Properties
+
+    var availableMonths: [Date] {
+        let cal = Calendar.current
+        var monthSet = Set<DateComponents>()
+        for tx in transactions {
+            let comps = cal.dateComponents([.year, .month], from: tx.date)
+            monthSet.insert(comps)
+        }
+        // Also include current month
+        monthSet.insert(cal.dateComponents([.year, .month], from: Date()))
+        return monthSet.compactMap { cal.date(from: $0) }.sorted(by: >)
+    }
+
+    var selectedMonthLabel: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM-yy"
+        if let month = selectedMonth {
+            return formatter.string(from: month)
+        }
+        return formatter.string(from: Date())
+    }
+
+    var selectedCycleDates: (start: Date, end: Date) {
+        if let month = selectedMonth {
+            return FinancialEngine.getCycleDates(for: month, monthStartDate: settings.monthStartDate)
+        }
+        return cycleDates
+    }
+
+    var selectedMonthExpense: Double {
+        if selectedMonth != nil {
+            let (s, e) = selectedCycleDates
+            return FinancialEngine.monthlyExpense(transactions: transactions, accounts: accounts, cycleStart: s, cycleEnd: e)
+        }
+        return monthlyExpense
+    }
+
+    var selectedMonthIncome: Double {
+        if selectedMonth != nil {
+            let (s, e) = selectedCycleDates
+            return FinancialEngine.monthlyIncome(transactions: transactions, cycleStart: s, cycleEnd: e)
+        }
+        return monthlyIncome
+    }
+
+    var selectedCategorySpending: [String: Double] {
+        if selectedMonth != nil {
+            let (s, e) = selectedCycleDates
+            return FinancialEngine.categorySpending(transactions: transactions, accounts: accounts, cycleStart: s, cycleEnd: e)
+        }
+        return categorySpending
+    }
+
+    var selectedDailySpendingData: [Double] {
+        if selectedMonth != nil {
+            let (s, e) = selectedCycleDates
+            return FinancialEngine.dailySpendingData(transactions: transactions, accounts: accounts, cycleStart: s, cycleEnd: e)
+        }
+        return FinancialEngine.dailySpendingData(transactions: transactions, accounts: accounts, monthStartDate: settings.monthStartDate)
+    }
+
+    var selectedBudgetRemaining: Double {
+        max(0, settings.budgetMonthly - selectedMonthExpense)
+    }
+
+    var selectedBudgetUsedPercent: Double {
+        guard settings.budgetMonthly > 0 else { return 0 }
+        return (selectedMonthExpense / settings.budgetMonthly) * 100
     }
 
     // MARK: - Alerts
