@@ -37,12 +37,19 @@ final class DataManager {
         var type: String
         var dueDay: Int?
         var initialBalance: Double
+        var accountNumber: String?
+        // Loan fields
+        var roi: Double?
+        var outstandingBalance: Double?
+        var emiDueDate: Int?
+        var tenureRemaining: Int?
     }
 
     struct CategoryDTO: Codable {
         var name: String
         var type: String
         var budget: Double
+        var emoji: String?
     }
 
     struct RecurringRuleDTO: Codable {
@@ -81,10 +88,10 @@ final class DataManager {
                 )
             },
             accounts: accounts.map {
-                AccountDTO(name: $0.name, type: $0.type.rawValue, dueDay: $0.dueDay, initialBalance: $0.initialBalance)
+                AccountDTO(name: $0.name, type: $0.type.rawValue, dueDay: $0.dueDay, initialBalance: $0.initialBalance, accountNumber: $0.accountNumber.isEmpty ? nil : $0.accountNumber, roi: $0.roi > 0 ? $0.roi : nil, outstandingBalance: $0.outstandingBalance > 0 ? $0.outstandingBalance : nil, emiDueDate: $0.emiDueDate, tenureRemaining: $0.tenureRemaining > 0 ? $0.tenureRemaining : nil)
             },
             categories: categories.map {
-                CategoryDTO(name: $0.name, type: $0.type.rawValue, budget: $0.budget)
+                CategoryDTO(name: $0.name, type: $0.type.rawValue, budget: $0.budget, emoji: $0.emoji)
             },
             recurringRules: rules.map {
                 RecurringRuleDTO(
@@ -137,7 +144,7 @@ final class DataManager {
         for catDto in imported.categories {
             if !existingCats.contains(where: { $0.name == catDto.name }) {
                 let type: CategoryType = CategoryType(rawValue: catDto.type) ?? .expense
-                context.insert(Category(name: catDto.name, type: type, budget: catDto.budget))
+                context.insert(Category(name: catDto.name, type: type, budget: catDto.budget, emoji: catDto.emoji))
             }
         }
 
@@ -145,7 +152,15 @@ final class DataManager {
         for accDto in imported.accounts {
             if !existingAccs.contains(where: { $0.name == accDto.name }) {
                 let type: AccountType = AccountType(rawValue: accDto.type) ?? .wallet
-                context.insert(Account(name: accDto.name, type: type, initialBalance: accDto.initialBalance))
+                context.insert(Account(
+                    name: accDto.name, type: type, dueDay: accDto.dueDay,
+                    initialBalance: accDto.initialBalance,
+                    accountNumber: accDto.accountNumber ?? "",
+                    roi: accDto.roi ?? 0,
+                    outstandingBalance: accDto.outstandingBalance ?? 0,
+                    emiDueDate: accDto.emiDueDate,
+                    tenureRemaining: accDto.tenureRemaining ?? 0
+                ))
             }
         }
         
