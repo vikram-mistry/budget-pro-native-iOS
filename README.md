@@ -99,6 +99,15 @@ A beautifully crafted, native iOS personal finance app built entirely with **Swi
   <img src="Screenshots/Accounts.png" width="32%">
   <img src="Screenshots/Settings.png" width="32%">
 </div>
+
+### 🏠 Loan Analytics (Mar 2026)
+
+<div align="center">
+  <img src="Screenshots/LoanAnalytics.png" width="32%">
+  <img src="Screenshots/ManageLoanROI.png" width="32%">
+  <img src="Screenshots/AddLoanAccount.png" width="32%">
+</div>
+
 ---
 
 ## 🏗 Architecture
