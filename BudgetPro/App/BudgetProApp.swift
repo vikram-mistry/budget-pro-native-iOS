@@ -14,7 +14,8 @@ struct BudgetProApp: App {
                 Account.self,
                 Category.self,
                 RecurringRule.self,
-                AppSettings.self
+                AppSettings.self,
+                LoanRateChange.self
             ])
             let config = ModelConfiguration(
                 schema: schema,

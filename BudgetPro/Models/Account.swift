@@ -31,8 +31,11 @@ final class Account {
     // Loan-specific fields
     var roi: Double = 0
     var outstandingBalance: Double = 0
+    var initialOutstandingBalance: Double = 0
     var emiDueDate: Int? = nil
     var tenureRemaining: Int = 0
+    var loanStartDate: Date? = nil
+    var emiAmount: Double = 0
 
     init(
         name: String,
@@ -43,8 +46,11 @@ final class Account {
         accountNumber: String = "",
         roi: Double = 0,
         outstandingBalance: Double = 0,
+        initialOutstandingBalance: Double = 0,
         emiDueDate: Int? = nil,
         tenureRemaining: Int = 0,
+        loanStartDate: Date? = nil,
+        emiAmount: Double = 0,
         createdAt: Date = Date()
     ) {
         self.name = name
@@ -55,8 +61,11 @@ final class Account {
         self.accountNumber = accountNumber
         self.roi = roi
         self.outstandingBalance = outstandingBalance
+        self.initialOutstandingBalance = initialOutstandingBalance
         self.emiDueDate = emiDueDate
         self.tenureRemaining = tenureRemaining
+        self.loanStartDate = loanStartDate
+        self.emiAmount = emiAmount
         self.createdAt = createdAt
     }
 

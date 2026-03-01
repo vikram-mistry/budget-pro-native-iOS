@@ -12,6 +12,7 @@ final class DataManager {
         var accounts: [AccountDTO]
         var categories: [CategoryDTO]
         var recurringRules: [RecurringRuleDTO]
+        var loanRateChanges: [LoanRateChangeDTO]?
         var budgetMonthly: Double
         var monthStartDate: Int
         var faceIdEnabled: Bool
@@ -41,8 +42,11 @@ final class DataManager {
         // Loan fields
         var roi: Double?
         var outstandingBalance: Double?
+        var initialOutstandingBalance: Double?
         var emiDueDate: Int?
         var tenureRemaining: Int?
+        var loanStartDate: String?
+        var emiAmount: Double?
     }
 
     struct CategoryDTO: Codable {
@@ -67,11 +71,20 @@ final class DataManager {
         var createdAt: String
     }
 
+    struct LoanRateChangeDTO: Codable {
+        var id: String
+        var loanAccountName: String
+        var effectiveDate: String
+        var newRate: Double
+        var createdAt: String
+    }
+
     static func exportJSON(
         transactions: [Transaction],
         accounts: [Account],
         categories: [Category],
         rules: [RecurringRule],
+        rateChanges: [LoanRateChange] = [],
         settings: AppSettings
     ) -> Data? {
         let df = ISO8601DateFormatter()
@@ -88,7 +101,7 @@ final class DataManager {
                 )
             },
             accounts: accounts.map {
-                AccountDTO(name: $0.name, type: $0.type.rawValue, dueDay: $0.dueDay, initialBalance: $0.initialBalance, accountNumber: $0.accountNumber.isEmpty ? nil : $0.accountNumber, roi: $0.roi > 0 ? $0.roi : nil, outstandingBalance: $0.outstandingBalance > 0 ? $0.outstandingBalance : nil, emiDueDate: $0.emiDueDate, tenureRemaining: $0.tenureRemaining > 0 ? $0.tenureRemaining : nil)
+                AccountDTO(name: $0.name, type: $0.type.rawValue, dueDay: $0.dueDay, initialBalance: $0.initialBalance, accountNumber: $0.accountNumber.isEmpty ? nil : $0.accountNumber, roi: $0.roi > 0 ? $0.roi : nil, outstandingBalance: $0.outstandingBalance > 0 ? $0.outstandingBalance : nil, initialOutstandingBalance: $0.initialOutstandingBalance > 0 ? $0.initialOutstandingBalance : nil, emiDueDate: $0.emiDueDate, tenureRemaining: $0.tenureRemaining > 0 ? $0.tenureRemaining : nil, loanStartDate: $0.loanStartDate.map { df.string(from: $0) }, emiAmount: $0.emiAmount > 0 ? $0.emiAmount : nil)
             },
             categories: categories.map {
                 CategoryDTO(name: $0.name, type: $0.type.rawValue, budget: $0.budget, emoji: $0.emoji)
@@ -100,6 +113,15 @@ final class DataManager {
                     fromAccount: $0.fromAccount, toAccount: $0.toAccount,
                     note: $0.note, dueDay: $0.dueDay, frequency: $0.frequency,
                     lastPaidDate: $0.lastPaidDate.map { df.string(from: $0) },
+                    createdAt: df.string(from: $0.createdAt)
+                )
+            },
+            loanRateChanges: rateChanges.map {
+                LoanRateChangeDTO(
+                    id: $0.id.uuidString,
+                    loanAccountName: $0.loanAccountName,
+                    effectiveDate: df.string(from: $0.effectiveDate),
+                    newRate: $0.newRate,
                     createdAt: df.string(from: $0.createdAt)
                 )
             },
@@ -158,8 +180,11 @@ final class DataManager {
                     accountNumber: accDto.accountNumber ?? "",
                     roi: accDto.roi ?? 0,
                     outstandingBalance: accDto.outstandingBalance ?? 0,
+                    initialOutstandingBalance: accDto.initialOutstandingBalance ?? accDto.outstandingBalance ?? 0,
                     emiDueDate: accDto.emiDueDate,
-                    tenureRemaining: accDto.tenureRemaining ?? 0
+                    tenureRemaining: accDto.tenureRemaining ?? 0,
+                    loanStartDate: accDto.loanStartDate.flatMap { df.date(from: $0) },
+                    emiAmount: accDto.emiAmount ?? 0
                 ))
             }
         }
@@ -213,6 +238,26 @@ final class DataManager {
                 rule.createdAt = created
                 rule.lastPaidDate = lastPaid
                 context.insert(rule)
+            }
+        }
+
+        // Loan Rate Changes
+        if let rateChangeDtos = imported.loanRateChanges {
+            let existingChanges = try context.fetch(FetchDescriptor<LoanRateChange>())
+            for dto in rateChangeDtos {
+                if !existingChanges.contains(where: { $0.id.uuidString == dto.id }) {
+                    guard let uuid = UUID(uuidString: dto.id),
+                          let effectiveDate = df.date(from: dto.effectiveDate),
+                          let created = df.date(from: dto.createdAt) else { continue }
+                    let change = LoanRateChange(
+                        loanAccountName: dto.loanAccountName,
+                        effectiveDate: effectiveDate,
+                        newRate: dto.newRate,
+                        createdAt: created
+                    )
+                    change.id = uuid
+                    context.insert(change)
+                }
             }
         }
 

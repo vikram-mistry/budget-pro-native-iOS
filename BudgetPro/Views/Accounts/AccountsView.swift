@@ -292,6 +292,13 @@ struct AddAccountSheet: View {
     @State private var outstandingBalance = ""
     @State private var emiDueDate = ""
     @State private var tenureRemaining = ""
+    @State private var loanStartDate = Date()
+    @State private var emiAmount = ""
+    @State private var linkedAccount = ""
+
+    private var bankAccounts: [Account] {
+        vm.accounts.filter { $0.type == .bank || $0.type == .wallet }
+    }
 
     var body: some View {
         NavigationStack {
@@ -363,15 +370,61 @@ struct AddAccountSheet: View {
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
 
+                                TextField("EMI Amount", text: $emiAmount)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                DatePicker("Loan Start Date", selection: $loanStartDate, displayedComponents: .date)
+                                    .font(.system(size: 14))
+                                    .tint(.cyan)
+
                                 TextField("EMI Due Date (1-31)", text: $emiDueDate)
                                     .keyboardType(.numberPad)
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
 
-                                TextField("Tenure Remaining (months)", text: $tenureRemaining)
+                                TextField("Total Tenure (months)", text: $tenureRemaining)
                                     .keyboardType(.numberPad)
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                // Linked Bank Account for EMI auto-debit
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("LINKED BANK ACCOUNT")
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .foregroundColor(.secondary)
+                                    Menu {
+                                        Button { linkedAccount = "" } label: {
+                                            HStack {
+                                                Text("None")
+                                                if linkedAccount.isEmpty { Image(systemName: "checkmark") }
+                                            }
+                                        }
+                                        ForEach(bankAccounts, id: \.name) { acc in
+                                            Button { linkedAccount = acc.name } label: {
+                                                HStack {
+                                                    Text(acc.name)
+                                                    if linkedAccount == acc.name { Image(systemName: "checkmark") }
+                                                }
+                                            }
+                                        }
+                                    } label: {
+                                        HStack {
+                                            Text(linkedAccount.isEmpty ? "Select Account" : linkedAccount)
+                                                .foregroundColor(linkedAccount.isEmpty ? .secondary : .primary)
+                                            Spacer()
+                                            Image(systemName: "chevron.up.chevron.down")
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+                                        }
+                                        .padding(10)
+                                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                                    }
+                                    Text("Auto-creates monthly EMI recurring rule")
+                                        .font(.system(size: 9))
+                                        .foregroundColor(.secondary.opacity(0.6))
+                                }
                             }
 
                             if type != .loan {
@@ -420,10 +473,31 @@ struct AddAccountSheet: View {
             accountNumber: accountNumber,
             roi: Double(roi) ?? 0,
             outstandingBalance: Double(outstandingBalance) ?? 0,
+            initialOutstandingBalance: Double(outstandingBalance) ?? 0,
             emiDueDate: type == .loan ? Int(emiDueDate) : nil,
-            tenureRemaining: Int(tenureRemaining) ?? 0
+            tenureRemaining: Int(tenureRemaining) ?? 0,
+            loanStartDate: type == .loan ? loanStartDate : nil,
+            emiAmount: Double(emiAmount) ?? 0
         )
         vm.addAccount(account)
+
+        // Auto-create recurring EMI transfer rule if linked account is set
+        if type == .loan, !linkedAccount.isEmpty,
+           let emiAmt = Double(emiAmount), emiAmt > 0,
+           let dueDay = Int(emiDueDate), dueDay > 0 {
+            let rule = RecurringRule(
+                type: .transfer,
+                amount: emiAmt,
+                category: "EMI Payment",
+                fromAccount: linkedAccount,
+                toAccount: name,
+                note: "\(name) EMI",
+                dueDay: dueDay,
+                frequency: "monthly"
+            )
+            vm.addRule(rule)
+        }
+
         dismiss()
     }
 }
@@ -442,6 +516,8 @@ struct EditAccountSheet: View {
     @State private var outstandingBalance: String
     @State private var emiDueDate: String
     @State private var tenureRemaining: String
+    @State private var loanStartDate: Date
+    @State private var emiAmount: String
 
     init(account: Account) {
         self.account = account
@@ -453,6 +529,8 @@ struct EditAccountSheet: View {
         _outstandingBalance = State(initialValue: account.outstandingBalance > 0 ? String(format: "%.0f", account.outstandingBalance) : "")
         _emiDueDate = State(initialValue: account.emiDueDate.map(String.init) ?? "")
         _tenureRemaining = State(initialValue: account.tenureRemaining > 0 ? String(account.tenureRemaining) : "")
+        _loanStartDate = State(initialValue: account.loanStartDate ?? Date())
+        _emiAmount = State(initialValue: account.emiAmount > 0 ? String(format: "%.0f", account.emiAmount) : "")
     }
 
     var body: some View {
@@ -525,12 +603,21 @@ struct EditAccountSheet: View {
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
 
+                                TextField("EMI Amount", text: $emiAmount)
+                                    .keyboardType(.decimalPad)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                                DatePicker("Loan Start Date", selection: $loanStartDate, displayedComponents: .date)
+                                    .font(.system(size: 14))
+                                    .tint(.cyan)
+
                                 TextField("EMI Due Date (1-31)", text: $emiDueDate)
                                     .keyboardType(.numberPad)
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
 
-                                TextField("Tenure Remaining (months)", text: $tenureRemaining)
+                                TextField("Total Tenure (months)", text: $tenureRemaining)
                                     .keyboardType(.numberPad)
                                     .padding(10)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -574,9 +661,13 @@ struct EditAccountSheet: View {
         account.dueDay = type == .credit ? Int(dueDay) : nil
         // Loan fields
         account.roi = Double(roi) ?? 0
-        account.outstandingBalance = Double(outstandingBalance) ?? 0
+        let newOutstanding = Double(outstandingBalance) ?? 0
+        account.outstandingBalance = newOutstanding
+        account.initialOutstandingBalance = newOutstanding
         account.emiDueDate = type == .loan ? Int(emiDueDate) : nil
         account.tenureRemaining = Int(tenureRemaining) ?? 0
+        account.loanStartDate = type == .loan ? loanStartDate : nil
+        account.emiAmount = Double(emiAmount) ?? 0
         // Propagate name change to transactions
         vm.updateAccountName(oldName: oldName, newName: name)
         dismiss()
@@ -611,7 +702,7 @@ struct AdjustBalanceSheet: View {
                                     .font(.system(size: 15, weight: .bold))
                             }
 
-                            TextField("Actual Balance", text: $realAmount)
+                            TextField(account.isCredit ? "Actual Outstanding" : "Actual Balance", text: $realAmount)
                                 .keyboardType(.decimalPad)
                                 .font(.system(size: 20, weight: .bold, design: .rounded))
                                 .padding(10)

@@ -61,7 +61,7 @@ struct MonthlyAnalyticsChart: View {
         GlassCard(cornerRadius: 20, padding: 16) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("6-Month Overview")
+                    Text("Last 6-Month Info")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.primary)
                     Spacer()

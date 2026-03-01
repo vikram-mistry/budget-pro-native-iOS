@@ -81,6 +81,10 @@ struct SettingsView: View {
                 CategoryManagementView()
                     .padding(.bottom, 10)
 
+                // Loan ROI Management (only shown if loan accounts exist)
+                RateChangeManagementCard()
+                    .padding(.bottom, 10)
+
                 // Security
                 section("Security") {
                     Toggle(isOn: $vm.settings.faceIdEnabled) {

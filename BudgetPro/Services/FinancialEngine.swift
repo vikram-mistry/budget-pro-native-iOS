@@ -88,27 +88,67 @@ final class FinancialEngine {
     // MARK: - Balance Calculations
 
     /// Recalculate all account balances from transaction history
-    /// Direct port of JS recalcAccounts()
-    static func recalcAccounts(accounts: [Account], transactions: [Transaction]) {
+    /// For loan accounts, EMI transfers are split into principal + interest
+    /// Only the principal portion reduces the outstanding balance
+    static func recalcAccounts(accounts: [Account], transactions: [Transaction], loanRateChanges: [LoanRateChange] = []) {
         // Zero all balances
         for account in accounts {
             account.balance = account.initialBalance
+            if account.type == .loan {
+                account.outstandingBalance = account.initialOutstandingBalance
+            }
         }
 
         // Replay transactions sorted by date
         let sorted = transactions.sorted { $0.date < $1.date }
         let accountMap = Dictionary(uniqueKeysWithValues: accounts.map { ($0.name, $0) })
 
+        // Group rate changes by loan account name (sorted by date)
+        let rateChangesByLoan = Dictionary(grouping: loanRateChanges) { $0.loanAccountName }
+            .mapValues { $0.sorted { $0.effectiveDate < $1.effectiveDate } }
+
         for tx in sorted {
             if tx.type == .transfer {
                 // Transfer logic — exact port from JS
                 if let fromAcc = tx.fromAccount, let from = accountMap[fromAcc] {
-                    // From Credit: debt increases. From Bank: asset decreases.
-                    from.balance += (from.isCredit ? 1 : -1) * tx.amount
+                    if from.type == .loan {
+                        // From Loan: disbursement increases outstanding
+                        from.outstandingBalance += tx.amount
+                    } else {
+                        // From Credit: debt increases. From Bank: asset decreases.
+                        from.balance += (from.isCredit ? 1 : -1) * tx.amount
+                    }
                 }
                 if let toAcc = tx.toAccount, let to = accountMap[toAcc] {
-                    // To Credit: debt decreases (paying bill). To Bank: asset increases.
-                    to.balance += (to.isCredit ? -1 : 1) * tx.amount
+                    if to.type == .loan {
+                        // Determine if this is a prepayment (full amount → principal)
+                        // or an EMI payment (split into principal + interest)
+                        let isPrepayment = tx.category.lowercased().contains("prepay")
+
+                        if isPrepayment {
+                            // Prepayment: entire amount reduces outstanding
+                            to.outstandingBalance -= tx.amount
+                        } else {
+                            // EMI: split into principal and interest
+                            // Only principal reduces outstanding; interest goes to bank
+                            let roi = activeRate(for: to, at: tx.date, rateChanges: rateChangesByLoan[to.name] ?? [])
+                            let cal = Calendar.current
+                            let year = cal.component(.year, from: tx.date)
+                            let daysInMonth = cal.range(of: .day, in: .month, for: tx.date)?.count ?? 30
+                            let daysInYear = isLeapYear(year) ? 366 : 365
+                            let monthInterest = monthlyInterestDailyReducing(
+                                outstanding: to.outstandingBalance,
+                                roi: roi,
+                                daysInMonth: daysInMonth,
+                                daysInYear: daysInYear
+                            )
+                            let principalPaid = max(0, tx.amount - monthInterest)
+                            to.outstandingBalance -= principalPaid
+                        }
+                    } else {
+                        // To Credit: debt decreases (paying bill). To Bank: asset increases.
+                        to.balance += (to.isCredit ? -1 : 1) * tx.amount
+                    }
                 }
             } else if let accName = tx.account, let acc = accountMap[accName] {
                 if acc.isCredit {
@@ -120,6 +160,22 @@ final class FinancialEngine {
                 }
             }
         }
+    }
+
+    /// Get the active interest rate for a loan at a given date
+    private static func activeRate(for account: Account, at date: Date, rateChanges: [LoanRateChange]) -> Double {
+        // Find the most recent rate change on or before this date
+        var rate = account.roi // default to account's stored rate
+        // If we have the loan start date, use the initial roi as the base
+        // Rate changes override the rate from their effective date onwards
+        for change in rateChanges {
+            if change.effectiveDate <= date {
+                rate = change.newRate
+            } else {
+                break
+            }
+        }
+        return rate
     }
 
     /// Net worth = sum of asset accounts - sum of credit card debt - loan outstanding
@@ -216,12 +272,22 @@ final class FinancialEngine {
         for tx in sorted {
             if tx.type == .transfer {
                 if let from = tx.fromAccount {
-                    let isCC = accounts.first(where: { $0.name == from })?.isCredit ?? false
-                    balances[from, default: 0] += (isCC ? 1 : -1) * tx.amount
+                    let acc = accounts.first(where: { $0.name == from })
+                    if acc?.type == .loan {
+                        // Loan disbursement — not tracked in running balances
+                    } else {
+                        let isCC = acc?.isCredit ?? false
+                        balances[from, default: 0] += (isCC ? 1 : -1) * tx.amount
+                    }
                 }
                 if let to = tx.toAccount {
-                    let isCC = accounts.first(where: { $0.name == to })?.isCredit ?? false
-                    balances[to, default: 0] += (isCC ? -1 : 1) * tx.amount
+                    let acc = accounts.first(where: { $0.name == to })
+                    if acc?.type == .loan {
+                        // Loan payment — not tracked in running balances
+                    } else {
+                        let isCC = acc?.isCredit ?? false
+                        balances[to, default: 0] += (isCC ? -1 : 1) * tx.amount
+                    }
                 }
             } else if let accName = tx.account {
                 let isCC = accounts.first(where: { $0.name == accName })?.isCredit ?? false
@@ -289,5 +355,165 @@ final class FinancialEngine {
         case 3 where !teens: return "rd"
         default: return "th"
         }
+    }
+
+    // MARK: - Loan Calculations
+
+    /// Standard EMI formula: P × r × (1+r)^n / ((1+r)^n - 1)
+    static func calculateEMI(principal: Double, annualRate: Double, tenureMonths: Int) -> Double {
+        guard principal > 0, annualRate > 0, tenureMonths > 0 else { return 0 }
+        let r = annualRate / 12.0 / 100.0
+        let n = Double(tenureMonths)
+        let factor = pow(1 + r, n)
+        return principal * r * factor / (factor - 1)
+    }
+
+    /// Remaining tenure (months) using inverse EMI formula:
+    /// n = -log(1 - P×r / EMI) / log(1 + r)
+    /// Dynamically reflects rate changes and prepayments
+    static func remainingTenureMonths(outstanding: Double, annualRate: Double, emi: Double) -> Int {
+        guard outstanding > 0, annualRate > 0, emi > 0 else { return 0 }
+        let r = annualRate / 12.0 / 100.0
+        let monthlyInterest = outstanding * r
+        // If EMI doesn't cover interest, loan is perpetual
+        guard emi > monthlyInterest else { return 999 }
+        let n = -log(1 - (outstanding * r / emi)) / log(1 + r)
+        return max(0, Int(ceil(n)))
+    }
+
+    /// SBI daily reducing balance: daysInMonth × outstanding × ROI / (daysInYear × 100)
+    static func monthlyInterestDailyReducing(outstanding: Double, roi: Double, daysInMonth: Int, daysInYear: Int) -> Double {
+        return Double(daysInMonth) * outstanding * roi / (Double(daysInYear) * 100.0)
+    }
+
+    /// Whether a given year is a leap year
+    static func isLeapYear(_ year: Int) -> Bool {
+        (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+    }
+
+    /// Month-by-month amortization using SBI daily reducing balance formula
+    /// Supports floating rate via rateChanges (sorted by effectiveDate)
+    struct AmortizationEntry {
+        let month: Int
+        let date: Date
+        let emi: Double
+        let principal: Double
+        let interest: Double
+        let outstanding: Double
+        let rate: Double
+    }
+
+    static func amortizationSchedule(
+        loanStartDate: Date,
+        initialPrincipal: Double,
+        initialRate: Double,
+        emi: Double,
+        tenureMonths: Int,
+        rateChanges: [LoanRateChange] = []
+    ) -> [AmortizationEntry] {
+        let cal = Calendar.current
+        var entries: [AmortizationEntry] = []
+        var outstanding = initialPrincipal
+        var currentRate = initialRate
+        let sortedChanges = rateChanges.sorted { $0.effectiveDate < $1.effectiveDate }
+
+        for month in 1...tenureMonths {
+            guard outstanding > 0 else { break }
+
+            guard let monthDate = cal.date(byAdding: .month, value: month, to: loanStartDate) else { break }
+
+            // Check for rate change
+            for change in sortedChanges {
+                if change.effectiveDate <= monthDate && change.newRate != currentRate {
+                    currentRate = change.newRate
+                }
+            }
+
+            let year = cal.component(.year, from: monthDate)
+            let daysInMonth = cal.range(of: .day, in: .month, for: monthDate)?.count ?? 30
+            let daysInYear = isLeapYear(year) ? 366 : 365
+
+            let interest = monthlyInterestDailyReducing(
+                outstanding: outstanding, roi: currentRate,
+                daysInMonth: daysInMonth, daysInYear: daysInYear
+            )
+
+            let principalPaid = min(emi - interest, outstanding)
+            outstanding = max(0, outstanding - principalPaid)
+
+            entries.append(AmortizationEntry(
+                month: month, date: monthDate, emi: emi,
+                principal: principalPaid, interest: interest,
+                outstanding: outstanding, rate: currentRate
+            ))
+        }
+
+        return entries
+    }
+
+    /// Loan progress: how much has been repaid
+    static func loanProgress(initial: Double, current: Double) -> (repaidPercent: Double, repaidAmount: Double) {
+        guard initial > 0 else { return (0, 0) }
+        let repaid = max(0, initial - current)
+        return (repaid / initial * 100, repaid)
+    }
+
+    /// Prepayment impact: what happens if you pay extra
+    static func prepaymentImpact(
+        outstanding: Double, annualRate: Double, currentEMI: Double, prepayAmount: Double
+    ) -> (newTenureMonths: Int, monthsSaved: Int, interestSaved: Double, newEMI: Double) {
+        guard outstanding > 0, annualRate > 0, currentEMI > 0, prepayAmount > 0 else {
+            return (0, 0, 0, 0)
+        }
+
+        let newOutstanding = max(0, outstanding - prepayAmount)
+
+        // Calculate remaining tenure without prepayment
+        let oldTenure = remainingTenure(outstanding: outstanding, rate: annualRate, emi: currentEMI)
+
+        // Option 1: Keep EMI same, reduce tenure
+        let newTenure = remainingTenure(outstanding: newOutstanding, rate: annualRate, emi: currentEMI)
+        let monthsSaved = oldTenure - newTenure
+
+        // Total interest without prepayment
+        let totalInterestOld = (currentEMI * Double(oldTenure)) - outstanding
+        // Total interest with prepayment (same EMI, reduced tenure)
+        let totalInterestNew = (currentEMI * Double(newTenure)) - newOutstanding
+        let interestSaved = max(0, totalInterestOld - totalInterestNew)
+
+        // Option 2: Keep tenure same, reduce EMI
+        let newEMI = calculateEMI(principal: newOutstanding, annualRate: annualRate, tenureMonths: oldTenure)
+
+        return (newTenure, monthsSaved, interestSaved, newEMI)
+    }
+
+    /// Calculate remaining months to pay off with given EMI
+    private static func remainingTenure(outstanding: Double, rate: Double, emi: Double) -> Int {
+        guard outstanding > 0, rate > 0, emi > 0 else { return 0 }
+        let r = rate / 12.0 / 100.0
+        let monthlyInterest = outstanding * r
+        if emi <= monthlyInterest { return 999 } // EMI too low to ever pay off
+        let n = log(emi / (emi - outstanding * r)) / log(1 + r)
+        return max(1, Int(ceil(n)))
+    }
+
+    /// Estimated payoff date
+    static func estimatedPayoffDate(outstanding: Double, annualRate: Double, emi: Double) -> Date? {
+        let months = remainingTenure(outstanding: outstanding, rate: annualRate, emi: emi)
+        guard months < 999 else { return nil }
+        return Calendar.current.date(byAdding: .month, value: months, to: Date())
+    }
+
+    /// Current month's interest/principal split for a loan
+    static func currentMonthSplit(outstanding: Double, roi: Double, emi: Double) -> (principal: Double, interest: Double) {
+        let cal = Calendar.current
+        let now = Date()
+        let daysInMonth = cal.range(of: .day, in: .month, for: now)?.count ?? 30
+        let year = cal.component(.year, from: now)
+        let daysInYear = isLeapYear(year) ? 366 : 365
+
+        let interest = monthlyInterestDailyReducing(outstanding: outstanding, roi: roi, daysInMonth: daysInMonth, daysInYear: daysInYear)
+        let principal = max(0, emi - interest)
+        return (principal, interest)
     }
 }

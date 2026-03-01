@@ -12,6 +12,7 @@ struct AddEntryView: View {
     @State private var toAccount: String = ""
     @State private var date: Date = Date()
     @State private var note: String = ""
+    @State private var loanPaymentType: String = "EMI Payment"
     
     @State private var showError = false
     @State private var errorMessage = ""
@@ -94,6 +95,19 @@ struct AddEntryView: View {
                                        items: vm.accounts.map(\.name), emptyLabel: "No Accounts Found")
                             customMenu(label: "To Account", selection: $toAccount,
                                        items: vm.accounts.map(\.name), emptyLabel: "No Accounts Found")
+
+                            // Show payment type picker when transferring to a loan
+                            if let toAcc = vm.accounts.first(where: { $0.name == toAccount }), toAcc.type == .loan {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text("Payment Type")
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(.secondary)
+                                    HStack(spacing: 8) {
+                                        loanPaymentPill("EMI Payment", icon: "calendar.badge.clock")
+                                        loanPaymentPill("Prepayment", icon: "bolt.fill")
+                                    }
+                                }
+                            }
                         } else {
                             customMenu(label: "Account", selection: $selectedAccount,
                                        items: vm.accounts.map(\.name), emptyLabel: "No Accounts Found")
@@ -181,6 +195,32 @@ struct AddEntryView: View {
         }
     }
 
+    @ViewBuilder
+    private func loanPaymentPill(_ label: String, icon: String) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                loanPaymentType = label
+            }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 10))
+                Text(label)
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundColor(loanPaymentType == label ? .white : .secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                loanPaymentType == label
+                ? AnyShapeStyle(LinearGradient(colors: label == "Prepayment" ? [.orange, .red] : [.cyan, .mint], startPoint: .leading, endPoint: .trailing))
+                : AnyShapeStyle(.ultraThinMaterial)
+            )
+            .clipShape(Capsule())
+        }
+    }
+
     private func prefillIfNeeded() {
         // Pre-fill for Pay Now flow
         if let ruleId = vm.payingRuleId, let rule = vm.recurringRules.first(where: { $0.id == ruleId }) {
@@ -235,10 +275,22 @@ struct AddEntryView: View {
             return
         }
 
+        // Determine category for transfers to loan accounts
+        let transferCategory: String
+        if type == .transfer {
+            if let toAcc = vm.accounts.first(where: { $0.name == toAccount }), toAcc.type == .loan {
+                transferCategory = loanPaymentType // "EMI Payment" or "Prepayment"
+            } else {
+                transferCategory = "Transfer"
+            }
+        } else {
+            transferCategory = selectedCategory
+        }
+
         let tx = Transaction(
             type: type,
             amount: amt,
-            category: type == .transfer ? "Transfer" : selectedCategory,
+            category: type == .transfer ? transferCategory : selectedCategory,
             account: type == .transfer ? nil : selectedAccount,
             fromAccount: type == .transfer ? fromAccount : nil,
             toAccount: type == .transfer ? toAccount : nil,

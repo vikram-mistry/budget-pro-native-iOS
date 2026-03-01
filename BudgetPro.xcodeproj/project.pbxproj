@@ -49,6 +49,11 @@
 		EBF76F49AA46A5C4EE14394A /* RecentTransactionsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C9B65A9A604857A71741E5 /* RecentTransactionsCard.swift */; };
 		EE3AD2ECA720E4290946B951 /* ScrollHeaderFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A8E56AA37C47D17A838889 /* ScrollHeaderFade.swift */; };
 		F1A54E21BB7AB56128A78959 /* MiniPieWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3D86EBAA7A559F4D120502 /* MiniPieWidget.swift */; };
+		AA1B2C3D4E5F6A7B8C9D0E1F /* LoanRateChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2C3D4E5F6A7B8C9D0E1F2A /* LoanRateChange.swift */; };
+		CC3D4E5F6A7B8C9D0E1F2A3B /* LoanDashboardCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD4E5F6A7B8C9D0E1F2A3B4C /* LoanDashboardCard.swift */; };
+		EE5F6A7B8C9D0E1F2A3B4C5D /* AmortizationScheduleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6A7B8C9D0E1F2A3B4C5D6E /* AmortizationScheduleSheet.swift */; };
+		AA7B8C9D0E1F2A3B4C5D6E7F /* PrepaymentSimulatorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8C9D0E1F2A3B4C5D6E7F8A /* PrepaymentSimulatorSheet.swift */; };
+		CC9D0E1F2A3B4C5D6E7F8A9B /* RateChangeManagementCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0E1F2A3B4C5D6E7F8A9B0C /* RateChangeManagementCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -119,6 +124,11 @@
 		ED9C0B8EE076A4CED574211D /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
 		F49A03CF2D5613DB28255BFC /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		FA108126FE1E2840C1D49D91 /* PaymentAlertsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentAlertsSection.swift; sourceTree = "<group>"; };
+		BB2C3D4E5F6A7B8C9D0E1F2A /* LoanRateChange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanRateChange.swift; sourceTree = "<group>"; };
+		DD4E5F6A7B8C9D0E1F2A3B4C /* LoanDashboardCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanDashboardCard.swift; sourceTree = "<group>"; };
+		FF6A7B8C9D0E1F2A3B4C5D6E /* AmortizationScheduleSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmortizationScheduleSheet.swift; sourceTree = "<group>"; };
+		BB8C9D0E1F2A3B4C5D6E7F8A /* PrepaymentSimulatorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrepaymentSimulatorSheet.swift; sourceTree = "<group>"; };
+		DD0E1F2A3B4C5D6E7F8A9B0C /* RateChangeManagementCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateChangeManagementCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -148,6 +158,10 @@
 				6B850DA208E7558CFDB6B039 /* NetWorthCard.swift */,
 				FA108126FE1E2840C1D49D91 /* PaymentAlertsSection.swift */,
 				E6C9B65A9A604857A71741E5 /* RecentTransactionsCard.swift */,
+				DD4E5F6A7B8C9D0E1F2A3B4C /* LoanDashboardCard.swift */,
+				FF6A7B8C9D0E1F2A3B4C5D6E /* AmortizationScheduleSheet.swift */,
+				BB8C9D0E1F2A3B4C5D6E7F8A /* PrepaymentSimulatorSheet.swift */,
+				DD0E1F2A3B4C5D6E7F8A9B0C /* RateChangeManagementCard.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -246,6 +260,7 @@
 				319D9ADFA6CDA93A4291B6A2 /* Category.swift */,
 				28702352155BDEF1C3E2AE8C /* RecurringRule.swift */,
 				B719530B7DECFB013A7C826A /* Transaction.swift */,
+				BB2C3D4E5F6A7B8C9D0E1F2A /* LoanRateChange.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -446,6 +461,11 @@
 				D7F762DE67C72979020DC272 /* Transaction.swift in Sources */,
 				71CA84B865D2DCB5B49733DA /* TransactionRow.swift in Sources */,
 				9AB230C334C67F97E4713542 /* WidgetDataBridge.swift in Sources */,
+				AA1B2C3D4E5F6A7B8C9D0E1F /* LoanRateChange.swift in Sources */,
+				CC3D4E5F6A7B8C9D0E1F2A3B /* LoanDashboardCard.swift in Sources */,
+				EE5F6A7B8C9D0E1F2A3B4C5D /* AmortizationScheduleSheet.swift in Sources */,
+				AA7B8C9D0E1F2A3B4C5D6E7F /* PrepaymentSimulatorSheet.swift in Sources */,
+				CC9D0E1F2A3B4C5D6E7F8A9B /* RateChangeManagementCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

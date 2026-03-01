@@ -44,9 +44,9 @@ struct NetWorthCard: View {
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Color.mint.opacity(animateGraph ? 0.30 : 0),
-                                    Color.mint.opacity(animateGraph ? 0.12 : 0),
-                                    Color.mint.opacity(animateGraph ? 0.03 : 0)
+                                    Color.mint.opacity(animateGraph ? 0.50 : 0),
+                                    Color.mint.opacity(animateGraph ? 0.25 : 0),
+                                    Color.mint.opacity(animateGraph ? 0.10 : 0)
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom
@@ -74,7 +74,7 @@ struct NetWorthCard: View {
                     }
 
                     Text(CurrencyFormatter.format(vm.netWorth, masked: vm.isMasked))
-                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .font(.system(size: 22, weight: .black, design: .rounded))
                         .foregroundStyle(
                             vm.netWorth >= 0
                             ? LinearGradient(colors: [.white, .white], startPoint: .leading, endPoint: .trailing)

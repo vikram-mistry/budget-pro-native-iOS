@@ -20,7 +20,7 @@ A beautifully crafted, native iOS personal finance app built entirely with **Swi
 | 📅 **Month-Wise Data Selection** | Browse historical data with a glass-styled month dropdown — all widgets update dynamically |
 | 🏦 **Multi-Account Management** | Manage savings, checking, credit cards, loans, and cash accounts in one place |
 | 💳 **Credit Card Tracking** | Track credit card expenses separately with due date reminders |
-| 🏠 **Loan Account Support** | Track loans with ROI, EMI due dates, tenure remaining, and outstanding balance |
+| 🏠 **Loan Analytics Dashboard** | Full loan tracking with progress ring, principal/interest split, dynamic tenure, rate timeline, amortization schedule, prepayment simulator, and CSV export |
 | 🔄 **Recurring Rules** | Automate recurring transactions with flexible frequency options |
 | 🔔 **Payment Alerts** | Get notified about upcoming bills and due dates |
 | 📂 **Custom Categories** | Create custom expense categories with individual budgets |
@@ -41,6 +41,39 @@ A beautifully crafted, native iOS personal finance app built entirely with **Swi
 - **Category Edit Bug Fix** — Editing predefined categories no longer creates duplicates. Changes propagate to all associated transactions.
 - **Dynamic Update Propagation** — Renaming accounts or categories now automatically updates all related transaction records.
 - **Net Worth Display** — Net worth amount now displays in white for improved readability.
+
+---
+
+## 🆕 What's New (Mar 2026)
+
+### 🏠 Loan Analytics Dashboard
+- **Progress Ring** — Visual repayment progress with percentage, repaid amount, remaining balance, and estimated payoff date.
+- **Dynamic Tenure** — Tenure remaining auto-adjusts using the inverse EMI formula when ROI changes or prepayments are made (with fixed EMI).
+- **Principal vs Interest Split** — Stacked bar showing how each EMI is divided between principal and interest.
+- **Rate Change Timeline** — Visual timeline of all ROI changes for the loan.
+- **Amortization Schedule** — Full month-by-month schedule with EMI, principal, interest, and outstanding columns. Supports floating rates via rate change history.
+- **CSV Export** — Export the amortization schedule as a CSV file for offline analysis.
+- **Prepayment Simulator** — Model lump-sum prepayments to see impact on tenure and interest saved.
+- **Backfill Past EMIs** — Auto-generate transfer transactions for all months from loan start to today. Picks source bank account and creates entries dated on the EMI due date.
+
+### 💰 Smart EMI Handling
+- **Fixed EMI with Floating Rate** — EMI stays fixed at user-specified amount. When ROI changes, only the principal/interest split adjusts (matches SBI behavior).
+- **EMI vs Prepayment Detection** — Transfers to loan accounts show a "Payment Type" picker (EMI Payment / Prepayment). EMI payments split into principal+interest; prepayments go 100% to principal.
+- **SBI Daily Reducing Balance** — Interest calculated using `daysInMonth × outstanding × ROI / (daysInYear × 100)` formula.
+
+### 🔧 Loan Account Setup
+- **Loan Start Date** — Captured during account creation for accurate historical calculations.
+- **Fixed EMI Amount** — User-specified EMI stored in account, used across all calculations.
+- **Linked Bank Account** — Select source account when creating a loan; auto-creates a monthly recurring transfer rule for EMI.
+
+### ⚙️ Rate Management
+- **Manage Loan ROI** — Dedicated section in Settings (below Manage Categories) to add, edit, and delete rate changes with effective dates.
+- **Inline Editing** — Edit rate and date directly within the rate change list.
+- **Auto ROI Update** — Deleting the latest rate change reverts the account ROI to the previous rate.
+
+### 🏷️ Other Improvements
+- **Last 6-Month Info** — Renamed analytics chart for clarity.
+- **Data Export/Import** — Loan fields (`loanStartDate`, `emiAmount`) included in JSON backup and restore.
 
 ---
 
@@ -73,18 +106,18 @@ A beautifully crafted, native iOS personal finance app built entirely with **Swi
 ```
 BudgetPro/
 ├── App/                    # App entry point
-├── Models/                 # SwiftData models (Transaction, Account, Category, etc.)
+├── Models/                 # SwiftData models (Transaction, Account, Category, LoanRateChange, etc.)
 ├── ViewModels/             # AppViewModel — central state management
 ├── Views/
-│   ├── Home/               # Dashboard, pie charts, month selector, recent transactions
-│   ├── Logs/               # Transaction history with filters & detail popup
+│   ├── Home/               # Dashboard, loan analytics, amortization, prepayment simulator
+│   ├── Logs/               # Transaction history with filters, detail popup, EMI/Prepay picker
 │   ├── Budget/             # Budget overview and category breakdowns
-│   ├── Add/                # Add new transaction entry
-│   ├── Accounts/           # Account management (incl. Loan accounts & info modal)
+│   ├── Add/                # Add new transaction entry (with loan payment type)
+│   ├── Accounts/           # Account management (Loan setup with linked account)
 │   ├── Due/                # Recurring rules and due payments
-│   ├── Settings/           # Preferences, categories, about
+│   ├── Settings/           # Preferences, categories, Manage Loan ROI, about
 │   └── Components/         # Reusable UI (GlassCard, GlassTabBar, etc.)
-├── Services/               # FinancialEngine, DataManager, WidgetDataBridge
+├── Services/               # FinancialEngine (EMI, amortization, daily reducing), DataManager
 └── Utils/                  # Formatters, extensions, helpers
 ```
 

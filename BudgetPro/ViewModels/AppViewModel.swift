@@ -10,6 +10,7 @@ final class AppViewModel: ObservableObject {
     @Published var accounts: [Account] = []
     @Published var categories: [Category] = []
     @Published var recurringRules: [RecurringRule] = []
+    @Published var loanRateChanges: [LoanRateChange] = []
     @Published var settings: AppSettings = AppSettings()
 
     @Published var isLocked: Bool = false
@@ -90,6 +91,7 @@ final class AppViewModel: ObservableObject {
             accounts = try ctx.fetch(FetchDescriptor<Account>())
             categories = try ctx.fetch(FetchDescriptor<Category>(sortBy: [SortDescriptor(\.name)]))
             recurringRules = try ctx.fetch(FetchDescriptor<RecurringRule>(sortBy: [SortDescriptor(\.dueDay)]))
+            loanRateChanges = try ctx.fetch(FetchDescriptor<LoanRateChange>(sortBy: [SortDescriptor(\.effectiveDate)]))
 
             let settingsResults = try ctx.fetch(FetchDescriptor<AppSettings>())
             if let existing = settingsResults.first {
@@ -103,6 +105,14 @@ final class AppViewModel: ObservableObject {
             }
 
             isMasked = settings.isMasked
+
+            // Migration: populate initialOutstandingBalance for existing loan accounts
+            for account in accounts where account.type == .loan {
+                if account.initialOutstandingBalance == 0 && account.outstandingBalance > 0 {
+                    account.initialOutstandingBalance = account.outstandingBalance
+                }
+            }
+
             recalcBalances()
         } catch {
             print("Load error: \(error)")
@@ -205,8 +215,16 @@ final class AppViewModel: ObservableObject {
         guard let ctx = modelContext else { return }
         let diff = realAmount - account.balance
         if abs(diff) > 0.01 {
+            let txType: TransactionType
+            if account.isCredit {
+                // CC: positive diff means outstanding increased → expense; negative means decreased → income
+                txType = diff > 0 ? .expense : .income
+            } else {
+                // Bank/Wallet: positive diff means balance increased → income; negative → expense
+                txType = diff > 0 ? .income : .expense
+            }
             let tx = Transaction(
-                type: diff > 0 ? .income : .expense,
+                type: txType,
                 amount: abs(diff),
                 category: "Balance Adjustment",
                 account: account.name,
@@ -253,6 +271,61 @@ final class AppViewModel: ObservableObject {
         save()
     }
 
+    // MARK: - Loan Backfill
+
+    /// Generate past EMI transfer transactions from loan start to now
+    /// Returns number of transactions created
+    @discardableResult
+    func backfillEMIPayments(loanAccount: Account, fromAccountName: String) -> Int {
+        guard let ctx = modelContext,
+              let startDate = loanAccount.loanStartDate,
+              loanAccount.emiAmount > 0,
+              let dueDay = loanAccount.emiDueDate else { return 0 }
+
+        let cal = Calendar.current
+        let now = Date()
+        var count = 0
+
+        // Start from the month AFTER loan start (first EMI month)
+        var comps = cal.dateComponents([.year, .month], from: startDate)
+        comps.month! += 1 // first EMI is 1 month after start
+        comps.day = dueDay
+
+        while let emiDate = cal.date(from: comps), emiDate <= now {
+            // Check if a transfer to this loan already exists for this month
+            let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: emiDate))!
+            let monthEnd = cal.date(byAdding: .month, value: 1, to: monthStart)!
+
+            let alreadyExists = transactions.contains { tx in
+                tx.type == .transfer &&
+                tx.toAccount == loanAccount.name &&
+                tx.date >= monthStart && tx.date < monthEnd
+            }
+
+            if !alreadyExists {
+                let tx = Transaction(
+                    type: .transfer,
+                    amount: loanAccount.emiAmount,
+                    category: "EMI Payment",
+                    fromAccount: fromAccountName,
+                    toAccount: loanAccount.name,
+                    date: emiDate,
+                    note: "\(loanAccount.name) EMI - \(cal.component(.month, from: emiDate))/\(cal.component(.year, from: emiDate))"
+                )
+                ctx.insert(tx)
+                count += 1
+            }
+
+            comps.month! += 1
+        }
+
+        if count > 0 {
+            save()
+            haptic(.success)
+        }
+        return count
+    }
+
     // MARK: - Recurring Rules
 
     func addRule(_ rule: RecurringRule) {
@@ -293,7 +366,7 @@ final class AppViewModel: ObservableObject {
     // MARK: - Balance Calculation
 
     func recalcBalances() {
-        FinancialEngine.recalcAccounts(accounts: accounts, transactions: transactions)
+        FinancialEngine.recalcAccounts(accounts: accounts, transactions: transactions, loanRateChanges: loanRateChanges)
     }
 
     // MARK: - Computed Properties
@@ -482,6 +555,7 @@ final class AppViewModel: ObservableObject {
             accounts: accounts,
             categories: categories,
             rules: recurringRules,
+            rateChanges: loanRateChanges,
             settings: settings
         ) else { return }
 
@@ -504,10 +578,38 @@ final class AppViewModel: ObservableObject {
         accounts.forEach { ctx.delete($0) }
         categories.forEach { ctx.delete($0) }
         recurringRules.forEach { ctx.delete($0) }
+        loanRateChanges.forEach { ctx.delete($0) }
         ctx.delete(settings)
         settings = AppSettings()
         ctx.insert(settings)
         seedDefaultCategories()
+        save()
+    }
+
+    // MARK: - Loan Rate Changes
+
+    var loanAccounts: [Account] {
+        accounts.filter { $0.type == .loan }
+    }
+
+    func rateChanges(for accountName: String) -> [LoanRateChange] {
+        loanRateChanges.filter { $0.loanAccountName == accountName }
+            .sorted { $0.effectiveDate < $1.effectiveDate }
+    }
+
+    func addRateChange(_ change: LoanRateChange) {
+        guard let ctx = modelContext else { return }
+        ctx.insert(change)
+        // Update the account's current ROI to the latest rate
+        if let account = accounts.first(where: { $0.name == change.loanAccountName }) {
+            account.roi = change.newRate
+        }
+        save()
+        haptic(.success)
+    }
+
+    func deleteRateChange(_ change: LoanRateChange) {
+        modelContext?.delete(change)
         save()
     }
 

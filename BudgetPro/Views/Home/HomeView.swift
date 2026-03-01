@@ -5,7 +5,6 @@ struct HomeView: View {
 
     @State private var showNetWorthTooltip = false
     @State private var alertsExpanded = false
-    @State private var recentExpanded = false
     @State private var scrollOffset: CGFloat = 0
 
     private let monthFormatter: DateFormatter = {
@@ -113,8 +112,8 @@ struct HomeView: View {
                 // 6-Month Analytics
                 MonthlyAnalyticsChart()
 
-                // Recent Transactions (always current month)
-                RecentTransactionsCard(expanded: $recentExpanded)
+                // Loan Analytics Dashboard
+                LoanDashboardCard()
             }
             .padding(.top, 8)
             .padding(.bottom, 100)

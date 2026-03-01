@@ -245,6 +245,7 @@ struct EditTransactionSheet: View {
     @State private var toAccount: String
     @State private var date: Date
     @State private var note: String
+    @State private var loanPaymentType: String
 
     init(transaction: Transaction) {
         self.transaction = transaction
@@ -256,6 +257,7 @@ struct EditTransactionSheet: View {
         _toAccount = State(initialValue: transaction.toAccount ?? "")
         _date = State(initialValue: transaction.date)
         _note = State(initialValue: transaction.note)
+        _loanPaymentType = State(initialValue: transaction.category.lowercased().contains("prepay") ? "Prepayment" : "EMI Payment")
     }
 
     var body: some View {
@@ -291,6 +293,19 @@ struct EditTransactionSheet: View {
                                     
                                     let toAccounts = vm.accounts.filter { $0.name != fromAccount }.map { $0.name }
                                     customMenu(label: "To Account", selection: $toAccount, items: toAccounts, emptyLabel: "No Accounts")
+
+                                    // Payment type picker for loan transfers
+                                    if let toAcc = vm.accounts.first(where: { $0.name == toAccount }), toAcc.type == .loan {
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            Text("Payment Type")
+                                                .font(.system(size: 12, weight: .semibold))
+                                                .foregroundColor(.secondary)
+                                            HStack(spacing: 8) {
+                                                editLoanPaymentPill("EMI Payment", icon: "calendar.badge.clock")
+                                                editLoanPaymentPill("Prepayment", icon: "bolt.fill")
+                                            }
+                                        }
+                                    }
                                 }
 
                                 DatePicker("Date", selection: $date, displayedComponents: .date)
@@ -393,6 +408,32 @@ struct EditTransactionSheet: View {
         }
     }
 
+    @ViewBuilder
+    private func editLoanPaymentPill(_ label: String, icon: String) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                loanPaymentType = label
+            }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 10))
+                Text(label)
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundColor(loanPaymentType == label ? .white : .secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                loanPaymentType == label
+                ? AnyShapeStyle(LinearGradient(colors: label == "Prepayment" ? [.orange, .red] : [.cyan, .mint], startPoint: .leading, endPoint: .trailing))
+                : AnyShapeStyle(.ultraThinMaterial)
+            )
+            .clipShape(Capsule())
+        }
+    }
+
     private func saveChanges() {
         guard let amt = Double(amount), amt > 0 else { return }
         if type == .transfer {
@@ -402,7 +443,16 @@ struct EditTransactionSheet: View {
         }
         transaction.type = type
         transaction.amount = amt
-        transaction.category = type == .transfer ? "Transfer" : category
+        // For loan transfers, use the payment type as category
+        if type == .transfer {
+            if let toAcc = vm.accounts.first(where: { $0.name == toAccount }), toAcc.type == .loan {
+                transaction.category = loanPaymentType
+            } else {
+                transaction.category = "Transfer"
+            }
+        } else {
+            transaction.category = category
+        }
         transaction.account = type == .transfer ? nil : account
         transaction.fromAccount = type == .transfer ? fromAccount : nil
         transaction.toAccount = type == .transfer ? toAccount : nil
